@@ -3,10 +3,13 @@ export type Img = ImageBitmap | HTMLCanvasElement | OffscreenCanvas;
 
 export type Transition =
   | 'fade' | 'slide' | 'zoom' | 'flash'
-  | 'drop' | 'blade' | 'iris' | 'blinds' | 'flip' | 'slit' | 'portal' | 'warp' | 'splat';
+  | 'drop' | 'blade' | 'iris' | 'blinds' | 'flip' | 'slit' | 'portal' | 'warp' | 'splat'
+  | 'bats' | 'burst' | 'heart' | 'leaves' | 'petals' | 'wave' | 'tear' | 'crack';
 
 /** Stilurile cu scene desenate special (nu doar alte culori și fonturi). */
-export type StyleId = 'cinema' | 'space' | 'xmas';
+export type StyleId =
+  | 'cinema' | 'space' | 'xmas'
+  | 'halloween' | 'newyear' | 'love' | 'spring' | 'easter' | 'summer' | 'autumn' | 'blackfriday';
 
 export interface Theme {
   name: string;
@@ -30,6 +33,8 @@ export interface Theme {
   acc2?: string;
   /** Stilul cu scene proprii; lipsă = scenele clasice. */
   style?: StyleId;
+  /** Muzica generată (presetare din sound.ts); implicit după stil și ritm. */
+  music?: string;
 }
 
 export interface Photo {

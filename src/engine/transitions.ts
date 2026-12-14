@@ -1,4 +1,5 @@
 import { eio, eo, ei, eob, lerp, rng, seg, withAlpha } from './fx';
+import { seasonComposite } from './transitions-season';
 import type { Theme, Transition } from './types';
 import { H, W, clamp, type Ctx } from './util';
 
@@ -16,6 +17,7 @@ export const transitionDur = (kind: Transition) => (QUICK.includes(kind) ? 0.45 
  */
 export function composite(kind: Transition, c: Ctx, a: Src, b: Src, p: number, th: Theme) {
   p = clamp(p);
+  if (seasonComposite(kind, c, a, b, p, th)) return;
   const acc = th.acc;
   switch (kind) {
     case 'slide': {

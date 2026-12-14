@@ -97,7 +97,7 @@ let soundJob: Promise<AudioBuffer | null> = Promise.resolve(null);
 function getSound(): Promise<AudioBuffer | null> {
   const opts = { music, sfx: $<HTMLInputElement>('#sfxOn').checked, score: $<HTMLInputElement>('#scoreOn').checked };
   const th = tl.theme;
-  const key = JSON.stringify([tl.scenes.map((s) => [s.type, s.dur, s.start]), th.style, th.trans, th.pace, musicId, opts.sfx, opts.score]);
+  const key = JSON.stringify([tl.scenes.map((s) => [s.type, s.dur, s.start]), th.style, th.music, th.trans, th.pace, musicId, opts.sfx, opts.score]);
   if (key !== soundKey) {
     soundKey = key;
     soundJob = renderAudio(tl, opts).catch(() => null);
@@ -413,6 +413,7 @@ $('#themes').onclick = (e) => {
 $('#cFont').innerHTML = Object.keys(HEAD_FONTS).map((f) => `<option>${f}</option>`).join('');
 for (const id of ['cBg', 'cInk', 'cAcc', 'cFont', 'cTrans', 'cPace', 'cCard']) {
   $('#' + id).addEventListener('input', () => {
+    if (id === 'cTrans') THEMES.custom.style = undefined;
     readCustomTheme();
     renderThemes();
     refresh();
@@ -486,8 +487,11 @@ Scrie în română, fără emoji în hook și captions. Răspunde DOAR cu JSON v
   btn.disabled = false;
 };
 
+/** Numele temelor animate pe care le poate prelua „Temă proprie”. */
+const STYLE_NAMES: Record<string, string> = { halloween: 'Halloween', xmas: 'Crăciun', newyear: 'Revelion', love: 'Valentine', spring: 'Primăvară', easter: 'Paște', summer: 'Vară', autumn: 'Toamnă', blackfriday: 'Black Friday', space: 'Orbită', cinema: 'Cinematic' };
+
 /** Pune valorile în controalele temei proprii și redesenează. */
-function applyCustom(v: { bg?: string; ink?: string; acc?: string; head?: string; trans?: string; pace?: string; card?: boolean }) {
+function applyCustom(v: { bg?: string; ink?: string; acc?: string; head?: string; trans?: string; pace?: string; card?: boolean; music?: string; style?: string }) {
   const hex = (x: unknown): x is string => typeof x === 'string' && /^#[0-9a-f]{6}$/i.test(x);
   const set = (id: string, x: string) => ($<HTMLInputElement>('#' + id).value = x);
   const transitions = [...$<HTMLSelectElement>('#cTrans').options].map((o) => o.value);
@@ -498,6 +502,8 @@ function applyCustom(v: { bg?: string; ink?: string; acc?: string; head?: string
   if (transitions.includes(String(v.trans))) set('cTrans', String(v.trans));
   if (['1.7', '2.5', '3.2'].includes(String(v.pace))) set('cPace', String(v.pace));
   if (typeof v.card === 'boolean') $<HTMLInputElement>('#cCard').checked = v.card;
+  THEMES.custom.music = v.music;
+  THEMES.custom.style = v.style && v.style in STYLE_NAMES ? (v.style as Theme['style']) : undefined;
   readCustomTheme();
   renderThemes();
   refresh();
@@ -512,12 +518,13 @@ $('#aiTheme').onclick = async () => {
   // fără AI: cuvinte-cheie din descriere
   if (!aiAvailable()) {
     const g = guessTheme(q);
-    if (!g.found.length) {
-      $('#aiThemeMsg').textContent = 'Nu am recunoscut nimic. Încearcă culori (alb, albastru, auriu) și stări (elegant, modern, cald, dinamic, calm).';
-      return;
-    }
     applyCustom(g);
-    $('#aiThemeMsg').textContent = `Am aplicat: ${g.found.join(', ')}. O poți ajusta mai jos.`;
+    const full = g.style && STYLE_NAMES[g.style];
+    $('#aiThemeMsg').textContent = full
+      ? `Am aplicat tema animată ${full}, cu decorul, tranzițiile și sunetele ei${g.found.length > 1 ? ` (plus: ${g.found.slice(1).join(', ')})` : ''}. Poți schimba culorile mai jos; dacă alegi altă tranziție, decorul se oprește.`
+      : g.guessed
+      ? `N-am recunoscut cuvintele, așa că am ales o atmosferă: ${g.found[0]}. Încearcă și Halloween, Crăciun, vară, retro, neon, elegant, romantic, înfricoșător sau culori.`
+      : `Am aplicat: ${g.found.join(', ')}. O poți ajusta mai jos.`;
     return;
   }
   const btn = $<HTMLButtonElement>('#aiTheme');
@@ -527,16 +534,14 @@ $('#aiTheme').onclick = async () => {
     const fonts = Object.keys(HEAD_FONTS).join(', ');
     const transitions = [...$<HTMLSelectElement>('#cTrans').options].map((o) => o.value);
     const j = await askJSON<Record<string, unknown>>(
-      `Ești designer de video pentru TikTok imobiliar. Din descrierea utilizatorului: "${q}", alege parametrii unei teme. Răspunde DOAR cu JSON valid: {"bg":"#rrggbb culoare de fundal","ink":"#rrggbb text, contrast puternic cu bg","acc":"#rrggbb accent, distinct de bg","head":"unul din: ${fonts}","trans":"unul din: ${transitions.join(', ')} (drop = cădere, blade = lamă pe diagonală, blinds = jaluzele, flip = plăci care se întorc, slit = fantă de lumină, warp = hiperspațiu, splat = bulgăre de zăpadă)","pace":"unul din: 1.7, 2.5, 3.2 (rapid, normal, lent)","card":true sau false}`,
+      `Ești designer de video pentru TikTok imobiliar. Din descrierea utilizatorului: "${q}", alege parametrii unei teme. Răspunde DOAR cu JSON valid: {"bg":"#rrggbb culoare de fundal","ink":"#rrggbb text, contrast puternic cu bg","acc":"#rrggbb accent, distinct de bg","head":"unul din: ${fonts}","trans":"unul din: ${transitions.join(', ')} (drop = cădere, blade = lamă pe diagonală, blinds = jaluzele, flip = plăci care se întorc, slit = fantă de lumină, warp = hiperspațiu, splat = bulgăre de zăpadă, bats = lilieci, burst = artificii, heart = inimă, leaves = frunze, petals = petale, wave = val, tear = hârtie ruptă, crack = ou crăpat)","pace":"unul din: 1.7, 2.5, 3.2 (rapid, normal, lent)","card":true sau false}`,
     );
     applyCustom({ ...j, card: !!j.card } as Parameters<typeof applyCustom>[0]);
     $('#aiThemeMsg').textContent = 'Tema e gata, o poți ajusta mai jos.';
   } catch {
     const g = guessTheme(q);
-    if (g.found.length) {
-      applyCustom(g);
-      $('#aiThemeMsg').textContent = `AI-ul nu a răspuns; am aplicat după cuvinte-cheie: ${g.found.join(', ')}.`;
-    } else $('#aiThemeMsg').textContent = 'Nu am putut crea tema. Alege manual culorile.';
+    applyCustom(g);
+    $('#aiThemeMsg').textContent = `AI-ul nu a răspuns; am aplicat după cuvinte-cheie: ${g.found.join(', ')}.`;
   }
   btn.disabled = false;
 };

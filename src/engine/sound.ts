@@ -30,8 +30,8 @@ export async function renderAudio(tl: Timeline, o: SoundOptions): Promise<AudioB
   comp.release.value = 0.2;
   const master = ctx.createGain();
   const fade = Math.min(1.2, total / 4);
-  master.gain.setValueAtTime(1, 0);
-  master.gain.setValueAtTime(1, total - fade);
+  master.gain.setValueAtTime(0.92, 0);
+  master.gain.setValueAtTime(0.92, total - fade);
   master.gain.linearRampToValueAtTime(0, total);
   master.connect(comp).connect(ctx.destination);
 
@@ -246,6 +246,133 @@ class Synth {
     }
   }
 
+  /* --- efecte pentru temele de sezon --- */
+
+  /** Zgomot filtrat cu volum care pulsează (foșnet, flutur de aripi, hârtie ruptă). */
+  private grain(t: number, dur: number, vel: number, out: AudioNode, f: number, rate: number, q = 1.2) {
+    const bp = this.filter('bandpass', f, q);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    const r = rng(Math.floor(t * 1000) + Math.floor(f));
+    for (let x = t; x < t + dur; x += 1 / rate) {
+      const env = Math.sin(((x - t) / dur) * Math.PI);
+      g.gain.setValueAtTime(Math.max(0.0001, vel * env * (0.3 + r() * 0.7)), x);
+    }
+    g.gain.setValueAtTime(0.0001, t + dur);
+    bp.connect(g).connect(out);
+    this.noise(t, dur, bp);
+  }
+
+  rustle(t: number, dur: number, vel: number, out: AudioNode) {
+    this.grain(t, dur, vel, out, 3200, 40, 0.7);
+  }
+
+  flutter(t: number, dur: number, vel: number, out: AudioNode) {
+    this.grain(t, dur, vel, out, 900, 22, 1.5);
+    const r = rng(Math.floor(t * 100));
+    for (let k = 0; k < 4; k++) {
+      const x = t + r() * dur;
+      const g = this.env(x, vel * 0.12, 0.005, 0.06);
+      g.connect(this.pan(r() * 1.6 - 0.8, out));
+      this.osc('sine', 5200 + r() * 1800, x, 0.08, g, { to: 7600, glide: 0.05 });
+    }
+  }
+
+  rip(t: number, dur: number, vel: number, out: AudioNode) {
+    this.grain(t, dur, vel, out, 2400, 90, 0.9);
+  }
+
+  crackle(t: number, dur: number, vel: number, out: AudioNode) {
+    const r = rng(Math.floor(t * 37));
+    for (let x = t; x < t + dur; x += 0.02 + r() * 0.05) {
+      const hp = this.filter('highpass', 2500);
+      const g = this.env(x, vel * (0.3 + r() * 0.7), 0.001, 0.025);
+      hp.connect(g).connect(this.pan(r() * 1.4 - 0.7, out));
+      this.noise(x, 0.04, hp);
+    }
+  }
+
+  whistle(t: number, dur: number, vel: number, out: AudioNode) {
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vel * 0.25, t + dur * 0.2);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    g.connect(out);
+    this.osc('sine', 700, t, dur, g, { to: 2600 });
+  }
+
+  bang(t: number, vel: number, out: AudioNode) {
+    this.thud(t, vel, out);
+    const lp = this.filter('lowpass', 2400);
+    const g = this.env(t, vel * 0.55, 0.002, 0.5);
+    lp.connect(g).connect(out);
+    this.noise(t, 0.6, lp);
+    this.crackle(t + 0.15, 0.9, vel * 0.35, out);
+  }
+
+  thunder(t: number, dur: number, vel: number, out: AudioNode) {
+    const lp = this.filter('lowpass', 260, 0.6);
+    lp.frequency.setValueAtTime(900, t);
+    lp.frequency.exponentialRampToValueAtTime(160, t + dur);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vel, t + 0.05);
+    g.gain.exponentialRampToValueAtTime(vel * 0.3, t + dur * 0.4);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    lp.connect(g).connect(out);
+    this.noise(t, dur, lp);
+  }
+
+  wind(t: number, dur: number, vel: number, out: AudioNode) {
+    const bp = this.filter('bandpass', 500, 2.5);
+    bp.frequency.setValueAtTime(400, t);
+    bp.frequency.linearRampToValueAtTime(900, t + dur * 0.5);
+    bp.frequency.linearRampToValueAtTime(450, t + dur);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vel, t + dur * 0.4);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    bp.connect(g).connect(out);
+    this.noise(t, dur, bp);
+  }
+
+  surf(t: number, dur: number, vel: number, out: AudioNode) {
+    const lp = this.filter('lowpass', 700, 0.5);
+    lp.frequency.setValueAtTime(500, t);
+    lp.frequency.linearRampToValueAtTime(3000, t + dur * 0.45);
+    lp.frequency.linearRampToValueAtTime(600, t + dur);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vel, t + dur * 0.45);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    lp.connect(g).connect(out);
+    this.noise(t, dur, lp);
+  }
+
+  chirp(t: number, vel: number, out: AudioNode, n = 3) {
+    const r = rng(Math.floor(t * 53));
+    const p = this.pan(r() * 1.2 - 0.6, out);
+    for (let k = 0; k < n; k++) {
+      const x = t + k * (0.09 + r() * 0.05);
+      const f = 2800 + r() * 1400;
+      const g = this.env(x, vel * 0.25, 0.004, 0.07);
+      g.connect(p);
+      this.osc('sine', f, x, 0.09, g, { to: f * (1.3 + r() * 0.4), glide: 0.05 });
+    }
+  }
+
+  heartbeat(t: number, vel: number, out: AudioNode) {
+    this.kick(t, vel, out);
+    this.kick(t + 0.2, vel * 0.65, out);
+  }
+
+  kaching(t: number, vel: number, out: AudioNode) {
+    this.tick(t, vel, out, 1400);
+    this.tick(t + 0.06, vel, out, 1700);
+    this.ding(t + 0.12, vel, out);
+    this.ding(t + 0.2, vel * 0.6, out);
+  }
+
   /* --- instrumente pentru muzică --- */
 
   pad(notes: string[], t: number, dur: number, vel: number, out: AudioNode, cutoff = 1100) {
@@ -365,6 +492,34 @@ function transitionSfx(s: Synth, kind: Transition, t: number, td: number, out: A
     case 'zoom':
       s.whoosh(t, td, 0.4, out);
       break;
+    case 'bats':
+      s.flutter(t, td, 0.5, out);
+      s.whoosh(t, td, 0.3, out);
+      break;
+    case 'burst':
+      s.whistle(t, td * 0.28, 0.6, out);
+      s.bang(t + td * 0.28, 0.75, out);
+      break;
+    case 'heart':
+      s.heartbeat(t, 0.6, out);
+      s.sparkle(t + td * 0.4, 0.14, out);
+      break;
+    case 'leaves':
+    case 'petals':
+      s.rustle(t, td, kind === 'leaves' ? 0.55 : 0.35, out);
+      s.whoosh(t, td, 0.25, out);
+      break;
+    case 'wave':
+      s.surf(t, td * 1.2, 0.55, out);
+      break;
+    case 'tear':
+      s.rip(t, td * 0.5, 0.6, out);
+      s.whoosh(t + td * 0.2, td * 0.8, 0.3, out);
+      break;
+    case 'crack':
+      for (let k = 0; k < 4; k++) s.tick(t + k * td * 0.1, 0.6, out, 900 + k * 300);
+      s.pop(t + td * 0.45, 0.4, out, -5);
+      break;
     case 'flash':
       s.pop(t + td * 0.5, 0.5, out, 12);
       break;
@@ -393,6 +548,33 @@ function soundEffects(s: Synth, tl: Timeline, out: AudioNode) {
           s.beep(T + 1.6, 0.6, out);
         } else if (style === 'xmas') {
           s.bells(T + 0.3, sc.dur - 0.3, 0.35, out);
+        } else if (style === 'halloween') {
+          s.thunder(T + 0.05, 2.4, 0.7, out);
+          s.flutter(T + 0.6, 1.2, 0.3, out);
+        } else if (style === 'newyear') {
+          for (const [d, v] of [[0.0, 0.4], [0.9, 0.45], [1.7, 0.4]]) {
+            s.whistle(T + d, 0.35, v, out);
+            s.bang(T + d + 0.35, v, out);
+          }
+        } else if (style === 'love') {
+          for (let k = 0; k < 3; k++) s.heartbeat(T + 0.3 + k * 0.8, 0.45, out);
+          s.sparkle(T + 0.2, 0.2, out);
+        } else if (style === 'spring') {
+          for (let k = 0; k < 6; k++) s.chirp(T + 0.3 + k * 0.42, 0.5, out, 2 + (k % 3));
+        } else if (style === 'easter') {
+          for (let k = 0; k < 6; k++) s.tick(T + 0.1 + k * 0.17, 0.4, out, 700 + (k % 2) * 200);
+          for (let k = 0; k < 4; k++) s.tick(T + 1.1 + k * 0.07, 0.6, out, 1100 + k * 250);
+          s.chirp(T + 1.55, 0.6, out, 4);
+        } else if (style === 'summer') {
+          s.surf(T, 2.2, 0.45, out);
+          s.surf(T + 1.6, 1.8, 0.3, out);
+        } else if (style === 'autumn') {
+          s.wind(T, 2.6, 0.45, out);
+          s.rustle(T + 0.4, 2, 0.3, out);
+        } else if (style === 'blackfriday') {
+          s.thud(T + 0.4, 0.9, out);
+          s.thud(T + 0.65, 0.9, out);
+          s.kaching(T + 1.0, 0.5, out);
         } else {
           s.pop(T + 0.15, 0.35, out, 7);
         }
@@ -411,7 +593,10 @@ function soundEffects(s: Synth, tl: Timeline, out: AudioNode) {
         if (style === 'cinema') s.pop(T + 0.45, 0.4, out, 3);
         if (style === 'xmas') s.bells(T, 1.4, 0.25, out);
         for (let k = 0; k <= 10; k++) s.tick(T + 0.1 + k * 0.1, 0.25, out, 1600 + k * 50);
-        s.ding(T + 1.25, 0.55, out);
+        if (style === 'blackfriday') s.kaching(T + 1.2, 0.6, out);
+        else s.ding(T + 1.25, 0.55, out);
+        if (style === 'newyear') s.bang(T + 1.3, 0.4, out);
+        if (style === 'love') s.sparkle(T + 1.3, 0.18, out);
         break;
       case 'outro':
         s.pop(T + 0.62, 0.4, out, 9);
@@ -419,6 +604,12 @@ function soundEffects(s: Synth, tl: Timeline, out: AudioNode) {
           s.bells(T, 1.6, 0.25, out);
           s.ding(T + 1.15, 0.4, out);
         }
+        if (style === 'newyear') {
+          s.whistle(T + 0.8, 0.35, 0.5, out);
+          s.bang(T + 1.15, 0.55, out);
+        }
+        if (style === 'spring' || style === 'easter') s.chirp(T + 1.1, 0.5, out, 3);
+        if (style === 'halloween') s.thunder(T + 1.0, 1.8, 0.4, out);
         break;
       default:
         break;
@@ -433,7 +624,7 @@ interface Preset {
   prog: string[][];
   roots: string[];
   lead: 'marimba' | 'arp' | 'celesta';
-  drums: 'pop' | 'synth' | 'jingle' | 'drive' | 'none';
+  drums: 'pop' | 'synth' | 'jingle' | 'drive' | 'heart' | 'dembow' | 'house' | 'none';
   cutoff: number;
 }
 
@@ -442,11 +633,19 @@ const PRESETS: Record<string, Preset> = {
   space: { bpm: 100, prog: [['A2', 'C3', 'E3'], ['F2', 'A2', 'C3'], ['C3', 'E3', 'G3'], ['G2', 'B2', 'D3']], roots: ['A1', 'F1', 'C2', 'G1'], lead: 'arp', drums: 'synth', cutoff: 800 },
   xmas: { bpm: 136, prog: [['F3', 'A3', 'C4'], ['D3', 'F3', 'A3'], ['Bb2', 'D3', 'F3'], ['C3', 'E3', 'G3']], roots: ['F1', 'D2', 'Bb1', 'C2'], lead: 'celesta', drums: 'jingle', cutoff: 1500 },
   drive: { bpm: 124, prog: [['E3', 'G3', 'B3'], ['C3', 'E3', 'G3'], ['G2', 'B2', 'D3'], ['D3', 'F#3', 'A3']], roots: ['E1', 'C2', 'G1', 'D2'], lead: 'marimba', drums: 'drive', cutoff: 1400 },
+  spooky: { bpm: 78, prog: [['D3', 'F3', 'A3'], ['Bb2', 'D3', 'F3'], ['G2', 'Bb2', 'D3'], ['A2', 'C#3', 'E3', 'G3']], roots: ['D2', 'Bb1', 'G1', 'A1'], lead: 'celesta', drums: 'heart', cutoff: 600 },
+  party: { bpm: 124, prog: [['C3', 'E3', 'G3'], ['G2', 'B2', 'D3'], ['A2', 'C3', 'E3'], ['F2', 'A2', 'C3']], roots: ['C2', 'G1', 'A1', 'F1'], lead: 'arp', drums: 'house', cutoff: 1800 },
+  love: { bpm: 70, prog: [['F2', 'A2', 'C3', 'E3'], ['E2', 'G2', 'B2', 'D3'], ['D2', 'F2', 'A2', 'C3'], ['C2', 'E2', 'G2', 'B2']], roots: ['F1', 'E1', 'D1', 'C1'], lead: 'celesta', drums: 'none', cutoff: 1000 },
+  spring: { bpm: 104, prog: [['G2', 'B2', 'D3'], ['D3', 'F#3', 'A3'], ['E3', 'G3', 'B3'], ['C3', 'E3', 'G3']], roots: ['G1', 'D2', 'E2', 'C2'], lead: 'marimba', drums: 'pop', cutoff: 1500 },
+  easter: { bpm: 96, prog: [['F2', 'A2', 'C3'], ['C3', 'E3', 'G3'], ['D3', 'F3', 'A3'], ['Bb2', 'D3', 'F3']], roots: ['F1', 'C2', 'D2', 'Bb1'], lead: 'celesta', drums: 'pop', cutoff: 1300 },
+  tropical: { bpm: 100, prog: [['A2', 'C3', 'E3'], ['F2', 'A2', 'C3'], ['C3', 'E3', 'G3'], ['G2', 'B2', 'D3']], roots: ['A1', 'F1', 'C2', 'G1'], lead: 'marimba', drums: 'dembow', cutoff: 1700 },
+  autumn: { bpm: 86, prog: [['A2', 'C3', 'E3'], ['F2', 'A2', 'C3'], ['C3', 'E3', 'G3'], ['E2', 'G#2', 'B2']], roots: ['A1', 'F1', 'C2', 'E1'], lead: 'celesta', drums: 'heart', cutoff: 900 },
   calm: { bpm: 84, prog: [['D3', 'F#3', 'A3', 'C#4'], ['B2', 'D3', 'F#3', 'A3'], ['G2', 'B2', 'D3', 'F#3'], ['A2', 'C#3', 'E3', 'G3']], roots: ['D2', 'B1', 'G1', 'A1'], lead: 'celesta', drums: 'none', cutoff: 900 },
 };
 
 function presetFor(tl: Timeline): Preset {
   const th = tl.theme;
+  if (th.music && PRESETS[th.music]) return PRESETS[th.music];
   if (th.style) return PRESETS[th.style];
   return th.pace < 2.1 ? PRESETS.drive : PRESETS.calm;
 }
@@ -515,6 +714,24 @@ function compose(s: Synth, tl: Timeline, out: AudioNode) {
           s.bells(t, 0.01, 0.18, out);
           if (b >= 1 && (beat === 0 || beat === 2)) s.kick(t, 0.55, out);
           if (b >= 1 && (beat === 1 || beat === 3)) s.snare(t, 0.3, out);
+          break;
+        case 'heart':
+          // bătăi de inimă: două lovituri joase la începutul fiecărei măsuri
+          if (b >= 1 && k === 0) {
+            s.kick(t, 0.8, out);
+            s.kick(t + 0.22, 0.5, out);
+          }
+          break;
+        case 'house':
+          if (b >= 1 && k % 2 === 0) s.kick(t, 0.8, out);
+          if (b >= 1 && k % 2 === 1) s.hat(t, 0.5, out, true);
+          if (b >= 2 && (beat === 1 || beat === 3)) s.snare(t, 0.35, out);
+          break;
+        case 'dembow':
+          // ritm de vară: toba mare pe timpi, toba mică pe „3 și 4” din fiecare jumătate de măsură
+          if (b >= 1 && k % 2 === 0) s.kick(t, 0.7, out);
+          if (b >= 1 && (k % 4 === 1 || k % 4 === 3)) s.snare(t + (k % 4 === 1 ? spb / 4 : 0), 0.35, out);
+          if (b >= 1) s.hat(t, 0.25, out);
           break;
         case 'drive':
           if (b >= 1 && k % 2 === 0) s.kick(t, 0.8, out);

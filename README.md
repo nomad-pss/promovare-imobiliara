@@ -1,40 +1,61 @@
 # Promovare imobiliară: generator video TikTok
 
-Platformă în care proprietarul sau agentul imobiliar completează detaliile unui imobil, încarcă pozele, alege o temă și primește automat un video vertical (9:16, 1080×1920) pentru TikTok, Instagram Reels și YouTube Shorts.
+Platformă în care proprietarul sau agentul imobiliar completează detaliile unui imobil, încarcă pozele, alege o temă și primește automat un video vertical MP4 (9:16, 1080×1920) pentru TikTok, Instagram Reels și YouTube Shorts.
 
-## Stadiu actual: prototip (`prototip/index.html`)
+Totul rulează în browserul utilizatorului: nu există server de randare și nu există costuri de găzduire.
 
-Un singur fișier HTML, fără server și fără dependențe. Randarea video se face direct în browserul utilizatorului (Canvas + MediaRecorder).
+## Pornire
 
-Funcții:
-- formular cu detaliile imobilului (tranzacție, tip, oraș, zonă, preț, suprafață, camere, etaj, an, dotări, telefon, agent)
-- încărcare de până la 20 de poze (drag & drop), cu reordonare și text pe fiecare poză
-- 5 teme predefinite (Dinamic, Lux, Cozy, Minimal, Viral) și temă proprie (culori, font, tranziții, ritm)
-- structura video-ului: intro „DE VÂNZARE” → poze cu efect Ken Burns și texte animate → cifre-cheie → preț animat (cu €/m²) → final cu contact
-- muzică opțională din MP3, cu fade-out la final
-- export MP4 (Chrome, Edge, Safari) sau WebM (Firefox)
-- texte și teme generate cu AI (doar în versiunea publicată pe claude.ai)
-
-### Rulare locală
-
-Deschide `prototip/index.html` în Chrome. Atât.
-
-Sau, cu un server local:
+Ai nevoie de [Node.js](https://nodejs.org) 20 sau mai nou.
 
 ```bash
-npx serve prototip
+npm install
+npm run dev          # server local cu reîncărcare automată: http://localhost:5173
+npm run build        # site static în dist/
+npm run build:single # un singur fișier HTML în dist-single/ (pentru artifact-ul de pe claude.ai)
 ```
 
-### Limitări cunoscute
-- Înregistrarea se face în timp real: un video de 20 s durează 20 s să se genereze, iar tab-ul trebuie să rămână vizibil.
-- Pe Firefox ieșirea e WebM.
-- Pozele orizontale se decupează pentru formatul vertical.
+## Structură
 
-## Plan (roadmap)
+```
+index.html              # structura paginii
+src/
+  engine/               # motorul video, fără nicio legătură cu interfața
+    types.ts            # tipurile: Listing, Photo, Theme, Scene, Timeline
+    themes.ts           # temele (Dinamic, Lux, Cozy, Minimal, Viral, Temă proprie)
+    timeline.ts         # construiește succesiunea de scene din date
+    scenes.ts           # desenează fiecare scenă și tranzițiile (FrameRenderer)
+    export.ts           # export MP4: WebCodecs (rapid) sau MediaRecorder (rezervă)
+    audio.ts            # muzica: decodare, repetare, fade-out
+    samples.ts          # imagini de exemplu până se încarcă pozele reale
+    util.ts             # text, Ken Burns, gradienturi, forme
+  app/                  # interfața
+    main.ts             # formular, poze, teme, previzualizare, export
+    platform.ts         # descărcare + AI (claude.ai sau endpoint propriu)
+    style.css
+```
 
-1. **Structurare proiect**: Vite + TypeScript, motorul video separat (`engine/`) de interfață (`app/`), temele ca fișiere JSON.
-2. **Randare mai rapidă**: WebCodecs + mp4-muxer (randare mai rapidă decât timpul real, MP4 peste tot).
-3. **Backend gratuit**: Supabase (conturi, salvarea anunțurilor, stocarea pozelor).
-4. **AI**: texte de vânzare și teme personalizate prin Gemini API (nivel gratuit), voce opțională (Piper TTS).
-5. **Hosting**: Vercel sau Cloudflare Pages (gratuit).
-6. **Monetizare** (mai târziu): abonament pentru agenții, video-uri fără watermark, teme premium.
+## Cum funcționează exportul
+
+1. **WebCodecs (Chrome, Edge, Safari 16.4+, Firefox 130+)**: fiecare cadru se desenează pe canvas și se codează H.264 cu [Mediabunny](https://mediabunny.dev). Nu depinde de ceasul real, așa că un clip de 20 s se generează de obicei în câteva secunde. Audio-ul e AAC; dacă browserul nu are encoder AAC, se încarcă unul în WebAssembly (`@mediabunny/aac-encoder`, doar la nevoie).
+2. **MediaRecorder (rezervă)**: pentru browserele fără WebCodecs. Înregistrează în timp real, iar fișierul poate ieși WebM.
+
+## AI (texte și temă proprie)
+
+- Pe claude.ai, ca artifact, AI-ul merge direct prin Claude.
+- Pe site-ul propriu, setează `VITE_AI_ENDPOINT` (într-un fișier `.env`) spre o funcție serverless care primește `{ "prompt": "..." }` și întoarce `{ "text": "..." }`. Cheia API (de ex. Gemini, care are nivel gratuit) stă în funcția serverless, niciodată în pagină.
+
+## Publicare gratuită pe GitHub Pages
+
+Workflow-ul din `.github/workflows/deploy.yml` construiește și publică site-ul la fiecare push pe `main`. Activare, o singură dată: **Settings → Pages → Source: GitHub Actions**. Site-ul apare la `https://<utilizator>.github.io/promovare-imobiliara/`.
+
+## Plan
+
+- [x] Prototip (un fișier HTML)
+- [x] Proiect Vite + TypeScript, motor separat de interfață
+- [x] Export rapid MP4 prin WebCodecs, cu audio AAC
+- [ ] Funcție serverless pentru AI (Gemini, nivel gratuit)
+- [ ] Conturi și salvarea anunțurilor (Supabase)
+- [ ] Voce generată (text-to-speech)
+- [ ] Mai multe teme și formate (pătrat 1:1 pentru Facebook)
+- [ ] Monetizare: abonament pentru agenții, teme premium, fără watermark

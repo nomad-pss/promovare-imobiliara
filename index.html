@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generator video TikTok imobiliare</title>
+<meta name="claude:search" content="Generator de video vertical pentru anunțuri imobiliare: completezi detaliile unui apartament sau al unei case, încarci pozele, alegi o temă vizuală și primești un clip MP4 9:16 pentru TikTok, Reels sau Shorts, randat rapid direct în browser. Are previzualizare într-un cadru de telefon, teme cu tranziții diferite, muzică opțională și texte generate cu AI. Similar cu un editor de slideshow sau un creator de reels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;800&family=Montserrat:wght@800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header><div class="in">
+<h1>Video TikTok pentru <span>anunțul tău</span></h1>
+<p>Completezi detaliile, încarci pozele și alegi tema. Clipul vertical 9:16 se generează direct în browser, fără server și fără costuri.</p>
+</div></header>
+
+<main>
+<div>
+<section class="c">
+<h2>Detalii imobil</h2>
+<p class="sub">Apar în video ca titlu, cifre-cheie, preț și contact.</p>
+<div class="grid" id="details">
+<label>Tranzacție<select id="deal"><option>Vânzare</option><option>Închiriere</option></select></label>
+<label>Tip imobil<select id="type"><option>Apartament</option><option>Casă</option><option>Vilă</option><option>Garsonieră</option><option>Teren</option><option>Spațiu comercial</option></select></label>
+<label>Oraș<input id="city" value="Cluj-Napoca"></label>
+<label>Zonă / cartier<input id="zone" value="Gheorgheni"></label>
+<label>Preț<input id="price" inputmode="numeric" value="168000"></label>
+<label>Monedă<select id="cur"><option>€</option><option>RON</option><option>$</option></select></label>
+<label>Suprafață utilă (m²)<input id="area" inputmode="decimal" value="74"></label>
+<label>Camere<input id="rooms" inputmode="numeric" value="3"></label>
+<label>Etaj<input id="floor" value="3/8"></label>
+<label>An construcție<input id="year" inputmode="numeric" value="2021"></label>
+<label class="wide">Titlu scurt (apare la început)<input id="hook" placeholder="Gol = generat automat, ex. „Apartament 3 camere”" value="Apartament nou, 3 camere"></label>
+<label class="wide">Dotări (separate prin virgulă)<input id="feat" value="Parcare subterană, Balcon 9 m², Centrală proprie, Lângă parc"></label>
+<label class="wide">Descriere (folosită de AI pentru texte)<textarea id="desc">Apartament luminos, decomandat, mobilat modern, cu vedere spre parc. Bloc nou cu lift, la 5 minute de Iulius Mall.</textarea></label>
+<label>Telefon<input id="phone" inputmode="tel" value="0740 000 000"></label>
+<label>Nume agent / agenție<input id="agent" value="Agenția Exemplu"></label>
+</div>
+<p class="ex">Datele de mai sus sunt de exemplu, înlocuiește-le cu cele reale.</p>
+</section>
+
+<section class="c">
+<h2>Poze</h2>
+<p class="sub">Până la 20 de poze. Ordinea de aici e ordinea din video. Fiecare poză poate avea textul ei.</p>
+<div id="drop" tabindex="0" role="button"><b>Trage pozele aici sau apasă pentru a alege</b><span class="sub">JPG, PNG, WebP</span></div>
+<input id="file" type="file" accept="image/*" multiple hidden>
+<p class="ex" id="pinfo"></p>
+<ul id="plist"></ul>
+</section>
+
+<section class="c">
+<h2>Temă</h2>
+<p class="sub">Tema stabilește culorile, fonturile, ritmul și tranzițiile.</p>
+<div id="themes"></div>
+<div id="customBox" hidden>
+<label>Descrie tema dorită<textarea id="cdesc" placeholder="ex. elegant, mediteranean, alb cu albastru, calm, tranziții line"></textarea></label>
+<div class="row" style="margin:10px 0 14px"><button class="btn g" id="aiTheme" hidden>Creează tema cu AI</button><span class="sub" id="aiThemeMsg"></span></div>
+<div class="grid">
+<div class="colors wide"><label><input type="color" id="cBg" value="#1d3557">Fundal</label><label><input type="color" id="cInk" value="#f1faee">Text</label><label><input type="color" id="cAcc" value="#e9c46a">Accent</label></div>
+<label>Font titluri<select id="cFont"></select></label>
+<label>Tranziții<select id="cTrans"><option value="fade">Estompare</option><option value="slide">Glisare</option><option value="zoom">Zoom</option><option value="flash">Flash</option></select></label>
+<label>Ritm<select id="cPace"><option value="1.7">Rapid</option><option value="2.5" selected>Normal</option><option value="3.2">Lent</option></select></label>
+<label class="check"><input type="checkbox" id="cCard"> Text pe card colorat</label>
+</div>
+</div>
+</section>
+
+<section class="c">
+<h2>Muzică</h2>
+<p class="sub">Opțional. Folosește doar muzică pe care ai voie să o publici (de ex. Pixabay Music, YouTube Audio Library), altfel TikTok poate bloca sunetul.</p>
+<div class="row"><button class="btn" id="musBtn">Alege un fișier audio</button><span id="musName" class="sub">Fără muzică</span><button class="btn" id="musX" hidden>Elimină</button></div>
+<input type="file" id="mus" accept="audio/*" hidden>
+</section>
+
+<section class="c" id="aiBox" hidden>
+<h2>Texte cu AI</h2>
+<p class="sub">Generează titlul, textele de pe poze și descrierea postării TikTok, cu hashtag-uri.</p>
+<button class="btn g" id="aiTxt">Scrie textele cu AI</button>
+<p class="sub" id="aiMsg" style="margin-top:10px"></p>
+<div id="postBox" hidden style="margin-top:12px"><label>Descriere pentru postare<textarea id="post" rows="5"></textarea></label><div class="row" style="margin-top:8px"><button class="btn" id="copyPost">Copiază</button><span class="sub" id="copyMsg"></span></div></div>
+</section>
+</div>
+
+<aside>
+<div class="phone"><canvas id="cv" width="1080" height="1920" aria-label="Previzualizare video"></canvas></div>
+<div class="ctl"><button id="play" aria-label="Redă previzualizarea">▶</button><input type="range" id="scrub" min="0" max="10" step="0.01" value="0" aria-label="Poziție în video"><span id="tm">0:00 / 0:00</span></div>
+<div class="gen">
+<button class="btn p" id="genBtn">Generează video</button>
+<div class="bar" hidden id="bar"><i></i></div>
+<p id="genMsg"></p>
+<div id="res" hidden>
+<video id="out" controls playsinline></video>
+<div class="row"><button class="btn g" id="dlBtn">Descarcă video</button><span class="sub" id="dlMsg"></span></div>
+</div>
+</div>
+</aside>
+</main>
+<script type="module" src="/src/app/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+/** Orice sursă de imagine pe care o putem desena pe canvas și care are dimensiuni. */
+export type Img = ImageBitmap | HTMLCanvasElement | OffscreenCanvas;
+
+export type Transition = 'fade' | 'slide' | 'zoom' | 'flash';
+
+export interface Theme {
+  name: string;
+  /** Descriere scurtă afișată în interfață. */
+  desc: string;
+  bg: string;
+  ink: string;
+  acc: string;
+  /** Fontul titlurilor (Google Fonts). */
+  head: string;
+  /** Grosimea fontului de titlu. */
+  headWeight: number;
+  trans: Transition;
+  /** Secunde pe poză. */
+  pace: number;
+  /** Intensitatea efectului Ken Burns (zoom), ex. 0.12 = 12%. */
+  kb: number;
+  /** Textul de pe poze stă pe un card colorat (true) sau direct pe poză, cu umbră (false). */
+  card: boolean;
+}
+
+export interface Photo {
+  img: Img;
+  /** Text afișat pe poză; gol = generat automat din date. */
+  cap: string;
+  /** URL pentru miniatura din interfață (doar pozele încărcate). */
+  url?: string;
+}
+
+export interface Listing {
+  rent: boolean;
+  type: string;
+  city: string;
+  zone: string;
+  price: number;
+  cur: string;
+  area: string;
+  rooms: string;
+  floor: string;
+  year: string;
+  feat: string[];
+  phone: string;
+  agent: string;
+  desc: string;
+  hook: string;
+}
+
+export type SceneType = 'intro' | 'photo' | 'stats' | 'price' | 'outro';
+
+export interface Scene {
+  type: SceneType;
+  start: number;
+  dur: number;
+  photo?: Photo;
+  /** Indexul pozei, folosit pentru a varia direcția efectului Ken Burns. */
+  i?: number;
+  cap?: string;
+}
+
+export interface Timeline {
+  scenes: Scene[];
+  total: number;
+  listing: Listing;
+  theme: Theme;
+  photos: Photo[];
+  blurFirst: Img;
+  blurLast: Img;
+}

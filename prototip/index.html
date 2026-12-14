@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generator video TikTok imobiliare</title>
+<meta name="claude:search" content="Generator de video vertical pentru anunțuri imobiliare: completezi detaliile unui apartament sau al unei case, încarci pozele, alegi o temă vizuală și primești un clip 9:16 pentru TikTok, Reels sau Shorts, randat direct în browser. Are previzualizare într-un cadru de telefon, teme cu tranziții diferite, muzică opțională și texte generate cu AI. Similar cu un editor de slideshow sau un creator de reels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;800&family=Montserrat:wght@800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f4f1,#0c1411);--card:light-dark(#fff,#15201c);--ink:light-dark(#14201b,#e9efe9);--mute:light-dark(#5a6a62,#9aaba2);--line:light-dark(#d5ddd7,#2a3a33);--g:#0f3d32;--y:#ffcf3f;--r:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Archivo Black",Inter,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--g);color:#fff;padding:28px 16px 30px}
+header .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(30px,4.4vw,48px);max-width:16ch}
+header h1 span{color:var(--y)}
+header p{margin:0;max-width:52ch;color:#cfe3d9}
+</style>
+<header><div class="in">
+<h1>Video TikTok pentru <span>anunțul tău</span></h1>
+<p>Completezi detaliile, încarci pozele și alegi tema. Clipul vertical 9:16 se generează direct în browser, fără server și fără costuri.</p>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:24px auto 60px;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{order:-1}}
+section.c{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+section.c h2{font-size:24px;margin-bottom:4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+input:not([type=range]):not([type=checkbox]):not([type=color]),select,textarea{font-size:16px;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:400;width:100%}
+textarea{resize:vertical;min-height:80px}
+.wide{grid-column:1/-1}
+.ex{font-size:13px;color:var(--mute);margin:10px 0 0}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.btn.p{background:var(--y);border-color:var(--y);color:#1a1a1a}
+.btn.g{background:var(--g);border-color:var(--g);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+</style>
+<main>
+<div>
+<section class="c">
+<h2>Detalii imobil</h2>
+<p class="sub">Apar în video ca titlu, cifre-cheie, preț și contact.</p>
+<div class="grid">
+<label>Tranzacție<select id="deal"><option>Vânzare</option><option>Închiriere</option></select></label>
+<label>Tip imobil<select id="type"><option>Apartament</option><option>Casă</option><option>Vilă</option><option>Garsonieră</option><option>Teren</option><option>Spațiu comercial</option></select></label>
+<label>Oraș<input id="city" value="Cluj-Napoca"></label>
+<label>Zonă / cartier<input id="zone" value="Gheorgheni"></label>
+<label>Preț<input id="price" inputmode="numeric" value="168000"></label>
+<label>Monedă<select id="cur"><option>€</option><option>RON</option><option>$</option></select></label>
+<label>Suprafață utilă (m²)<input id="area" inputmode="decimal" value="74"></label>
+<label>Camere<input id="rooms" inputmode="numeric" value="3"></label>
+<label>Etaj<input id="floor" value="3/8"></label>
+<label>An construcție<input id="year" inputmode="numeric" value="2021"></label>
+<label class="wide">Titlu scurt (apare la început)<input id="hook" placeholder="Gol = generat automat, ex. „Apartament 3 camere”" value="Apartament nou, 3 camere"></label>
+<label class="wide">Dotări (separate prin virgulă)<input id="feat" value="Parcare subterană, Balcon 9 m², Centrală proprie, Lângă parc"></label>
+<label class="wide">Descriere (folosită de AI pentru texte)<textarea id="desc">Apartament luminos, decomandat, mobilat modern, cu vedere spre parc. Bloc nou cu lift, la 5 minute de Iulius Mall.</textarea></label>
+<label>Telefon<input id="phone" inputmode="tel" value="0740 000 000"></label>
+<label>Nume agent / agenție<input id="agent" value="Agenția Exemplu"></label>
+</div>
+<p class="ex">Datele de mai sus sunt de exemplu, înlocuiește-le cu cele reale.</p>
+</section>
+
+<style>
+#drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer}
+#drop.on{border-color:var(--y);background:color-mix(in srgb,var(--y) 12%,transparent)}
+#drop b{display:block;font-size:17px}
+#plist{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#plist li{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+#plist img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+#plist input{border:0!important;border-radius:0!important;border-top:1px solid var(--line)!important;font-size:16px}
+.pb{display:flex;border-top:1px solid var(--line)}
+.pb button{flex:1;min-height:44px;border:0;background:none;cursor:pointer;font-size:18px}
+.pb button+button{border-left:1px solid var(--line)}
+.pb button[data-a=x]{color:var(--r)}
+</style>
+<section class="c">
+<h2>Poze</h2>
+<p class="sub">Până la 20 de poze. Ordinea de aici e ordinea din video. Fiecare poză poate avea textul ei.</p>
+<div id="drop" tabindex="0" role="button"><b>Trage pozele aici sau apasă pentru a alege</b><span class="sub">JPG, PNG, WebP</span></div>
+<input id="file" type="file" accept="image/*" multiple hidden>
+<p class="ex" id="pinfo">Până încarci pozele tale, previzualizarea folosește 4 imagini de exemplu.</p>
+<ul id="plist"></ul>
+</section>
+
+<style>
+#themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.th{border:2px solid var(--line);border-radius:14px;padding:8px;background:var(--bg);cursor:pointer;text-align:left}
+.th[aria-pressed=true]{border-color:var(--y);box-shadow:0 0 0 2px var(--y)}
+.sw{aspect-ratio:9/12;border-radius:9px;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;gap:6px;overflow:hidden}
+.sw i{display:block;height:8px;width:60%;border-radius:4px}
+.sw b{font-size:30px;line-height:1;font-weight:400}
+.th strong{display:block;margin-top:8px}
+.th small{color:var(--mute);font-size:13px;line-height:1.3;display:block}
+#customBox{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+#customBox[hidden]{display:none}
+.colors{display:flex;gap:14px;flex-wrap:wrap}
+.colors label{flex-direction:row;align-items:center;gap:8px}
+input[type=color]{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;padding:2px;background:none}
+</style>
+<section class="c">
+<h2>Temă</h2>
+<p class="sub">Tema stabilește culorile, fonturile, ritmul și tranzițiile.</p>
+<div id="themes"></div>
+<div id="customBox" hidden>
+<label>Descrie tema dorită<textarea id="cdesc" placeholder="ex. elegant, mediteranean, alb cu albastru, calm, tranziții line"></textarea></label>
+<div class="row" style="margin:10px 0 14px"><button class="btn g" id="aiTheme" hidden>Creează tema cu AI</button><span class="sub" id="aiThemeMsg" style="margin:0"></span></div>
+<div class="grid">
+<div class="colors wide"><label><input type="color" id="cBg" value="#1d3557">Fundal</label><label><input type="color" id="cInk" value="#f1faee">Text</label><label><input type="color" id="cAcc" value="#e9c46a">Accent</label></div>
+<label>Font titluri<select id="cFont"><option>Archivo Black</option><option>Bebas Neue</option><option>Playfair Display</option><option>Fraunces</option><option>Montserrat</option></select></label>
+<label>Tranziții<select id="cTrans"><option value="fade">Estompare</option><option value="slide">Glisare</option><option value="zoom">Zoom</option><option value="flash">Flash</option></select></label>
+<label>Ritm<select id="cPace"><option value="1.7">Rapid</option><option value="2.5" selected>Normal</option><option value="3.2">Lent</option></select></label>
+<label style="flex-direction:row;align-items:center;gap:8px;align-self:end;min-height:44px"><input type="checkbox" id="cCard"> Text pe card colorat</label>
+</div>
+</div>
+</section>
+
+<section class="c">
+<h2>Muzică</h2>
+<p class="sub">Opțional. Folosește doar muzică pe care ai voie să o publici (de ex. Pixabay Music, YouTube Audio Library), altfel TikTok poate bloca sunetul.</p>
+<div class="row"><button class="btn" id="musBtn">Alege un MP3</button><span id="musName" class="sub" style="margin:0">Fără muzică</span><button class="btn" id="musX" hidden>Elimină</button></div>
+<input type="file" id="mus" accept="audio/*" hidden>
+</section>
+
+<section class="c" id="aiBox" hidden>
+<h2>Texte cu AI</h2>
+<p class="sub">Generează titlul, textele de pe poze și descrierea postării TikTok, cu hashtag-uri.</p>
+<button class="btn g" id="aiTxt">Scrie textele cu AI</button>
+<p class="sub" id="aiMsg" style="margin:10px 0 0"></p>
+<div id="postBox" hidden style="margin-top:12px"><label>Descriere pentru postare<textarea id="post" rows="5"></textarea></label><div class="row" style="margin-top:8px"><button class="btn" id="copyPost">Copiază</button><span class="sub" id="copyMsg" style="margin:0"></span></div></div>
+</section>
+</div>
+
+<style>
+aside{position:sticky;top:16px}
+@media(max-width:900px){aside{position:static}}
+.phone{background:#000;border-radius:38px;padding:10px;max-width:340px;margin:0 auto;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+#cv{display:block;width:100%;aspect-ratio:9/16;border-radius:28px;background:#111}
+.ctl{max-width:340px;margin:12px auto 0;display:flex;gap:10px;align-items:center}
+.ctl input{flex:1;accent-color:var(--y);height:44px}
+#tm{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+#play{width:44px;height:44px;border-radius:50%;border:0;background:var(--g);color:#fff;cursor:pointer;font-size:16px;flex:none}
+.gen{max-width:340px;margin:14px auto 0}
+.gen .btn{width:100%;font-size:17px;padding:14px}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--y)}
+#genMsg{font-size:14px;color:var(--mute);margin:8px 0 0}
+#res{margin-top:14px}
+#res video{width:100%;border-radius:14px;background:#000;max-height:60vh}
+#res .row{margin-top:10px}
+</style>
+<aside>
+<div class="phone"><canvas id="cv" width="1080" height="1920" aria-label="Previzualizare video"></canvas></div>
+<div class="ctl"><button id="play" aria-label="Redă previzualizarea">▶</button><input type="range" id="scrub" min="0" max="10" step="0.01" value="0" aria-label="Poziție în video"><span id="tm">0:00 / 0:00</span></div>
+<div class="gen">
+<button class="btn p" id="genBtn">Generează video</button>
+<div class="bar" hidden id="bar"><i></i></div>
+<p id="genMsg"></p>
+<div id="res" hidden>
+<video id="out" controls playsinline></video>
+<div class="row"><button class="btn g" id="dlBtn">Descarcă video</button><a class="btn" id="dlA" hidden>Descarcă</a><span class="sub" id="dlMsg" style="margin:0"></span></div>
+</div>
+</div>
+</aside>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const W=1080,H=1920;
+const cv=$('#cv'),ctx=cv.getContext('2d');
+const off=document.createElement('canvas');off.width=W;off.height=H;const octx=off.getContext('2d');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const THEMES={
+dinamic:{name:'Dinamic',d:'Tăieturi rapide, glisări, galben',bg:'#111111',ink:'#ffffff',acc:'#ffd400',head:'Archivo Black',hw:400,trans:'slide',pace:1.8,kb:.16,card:false},
+lux:{name:'Lux',d:'Lent, elegant, auriu pe negru',bg:'#0c0b0a',ink:'#f6f1e7',acc:'#c9a45c',head:'Playfair Display',hw:700,trans:'fade',pace:3,kb:.1,card:false},
+cozy:{name:'Cozy',d:'Cald, prietenos, zoom-uri moi',bg:'#3b2a20',ink:'#fff7ee',acc:'#ff8a5b',head:'Fraunces',hw:700,trans:'zoom',pace:2.6,kb:.12,card:true},
+minimal:{name:'Minimal',d:'Curat, alb, albastru',bg:'#ffffff',ink:'#111111',acc:'#2f6bff',head:'Montserrat',hw:800,trans:'fade',pace:2.4,kb:.08,card:true},
+viral:{name:'Viral',d:'Foarte rapid, flash-uri, roz',bg:'#000000',ink:'#ffffff',acc:'#ff2d55',head:'Bebas Neue',hw:400,trans:'flash',pace:1.5,kb:.18,card:false},
+custom:{name:'Temă proprie',d:'Descrii tu stilul',bg:'#1d3557',ink:'#f1faee',acc:'#e9c46a',head:'Archivo Black',hw:400,trans:'fade',pace:2.5,kb:.12,card:false}
+};
+const HW={'Archivo Black':400,'Bebas Neue':400,'Playfair Display':700,'Fraunces':700,'Montserrat':800};
+let theme='dinamic';
+let photos=[],samples=[];
+let scenes=[],total=10,D={},T=THEMES.dinamic,blurA=null,blurB=null;
+let playing=false,rec=false,raf=0,t0=0,cur=0;
+let audioEl=null,actx=null,srcNode=null,gain=null,dest=null;
+let dl=null,ai=null,outBlob=null,outExt='mp4';
+
+/* ---------- helpers ---------- */
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>1-Math.pow(1-clamp(x),3);
+const A=(lt,d,du)=>ease((lt-d)/du);
+const lum=h=>{const n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return(.299*r+.587*g+.114*b)/255};
+const onAcc=h=>lum(h)>.6?'#111111':'#ffffff';
+const fmt=n=>new Intl.NumberFormat('ro-RO').format(Math.round(n));
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function rr(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);}
+function wrap(c,str,maxW){const words=String(str).split(/\s+/).filter(Boolean),lines=[];let l='';for(const w of words){const t=l?l+' '+w:w;if(c.measureText(t).width>maxW&&l){lines.push(l);l=w}else l=t}if(l)lines.push(l);return lines}
+function txt(c,str,x,y,o){
+ const size=o.size,lh=o.lh||1.08;
+ c.font=`${o.w||700} ${size}px "${o.font||'Inter'}", sans-serif`;
+ const lines=wrap(c,str,o.maxW||W-280);
+ if(o.measure)return {h:lines.length*size*lh,w:Math.max(0,...lines.map(l=>c.measureText(l).width))};
+ c.save();c.globalAlpha=o.a??1;c.fillStyle=o.color||'#fff';c.textAlign=o.align||'left';c.textBaseline='top';
+ if(o.shadow){c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=28;c.shadowOffsetY=4}
+ lines.forEach((l,k)=>c.fillText(l,x,y+(o.dy||0)+k*size*lh));
+ c.restore();return lines.length*size*lh;
+}
+function cover(c,b,u,dir,kb){
+ u=clamp(u,0,1.25);
+ const z=1+kb*clamp(dir%2?1-u:u);
+ const sc=Math.max(W/b.width,H/b.height)*z,w=b.width*sc,h=b.height*sc;
+ const ox=(dir%4<2?-1:1)*(clamp(u,0,1)-.5)*(w-W)*.7;
+ c.drawImage(b,(W-w)/2+ox,(H-h)/2,w,h);
+}
+function blurOf(b){
+ const s=document.createElement('canvas');s.width=27;s.height=48;const sc=s.getContext('2d');
+ const k=Math.max(27/b.width,48/b.height);sc.drawImage(b,(27-b.width*k)/2,(48-b.height*k)/2,b.width*k,b.height*k);
+ const m=document.createElement('canvas');m.width=135;m.height=240;const mc=m.getContext('2d');mc.imageSmoothingQuality='high';mc.drawImage(s,0,0,135,240);return m;
+}
+function shade(c,from=.42,to=.82){const g=c.createLinearGradient(0,H*from,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${to})`);c.fillStyle=g;c.fillRect(0,0,W,H);}
+function tint(c,col,a){c.save();c.globalAlpha=a;c.fillStyle=col;c.fillRect(0,0,W,H);c.restore();}
+function pin(c,x,y,col,a){c.save();c.globalAlpha=a;c.fillStyle=col;c.beginPath();c.arc(x,y,16,Math.PI,0);c.lineTo(x,y+30);c.closePath();c.fill();c.fillStyle='#000';c.globalAlpha=a*.35;c.beginPath();c.arc(x,y,6,0,7);c.fill();c.restore();}
+
+/* ---------- sample photos ---------- */
+function sampleImg(k){
+ const c=document.createElement('canvas');c.width=1200;c.height=1600;const g=c.getContext('2d');
+ const P=[['#e8dfd3','#b8895a','#3f5d73','Living'],['#dfe7ec','#9b7552','#8a5a6b','Dormitor'],['#efe9de','#7a604a','#4f7a5a','Bucătărie'],['#e3ebe5','#a2805c','#c06b3e','Birou']][k];
+ g.fillStyle=P[0];g.fillRect(0,0,1200,1060);
+ const fl=g.createLinearGradient(0,1060,0,1600);fl.addColorStop(0,P[1]);fl.addColorStop(1,'#4a3424');g.fillStyle=fl;g.fillRect(0,1060,1200,540);
+ g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=3;for(let x=-600;x<1800;x+=110){g.beginPath();g.moveTo(600+(x-600)*.35,1060);g.lineTo(x,1600);g.stroke()}
+ const sky=g.createLinearGradient(0,200,0,780);sky.addColorStop(0,'#7fb8f0');sky.addColorStop(1,'#e3f2ff');g.fillStyle=sky;g.fillRect(640,200,420,580);
+ g.fillStyle='#8fb58a';g.beginPath();g.ellipse(760,800,260,90,0,Math.PI,0);g.fill();
+ g.strokeStyle='#fff';g.lineWidth=18;g.strokeRect(640,200,420,580);g.beginPath();g.moveTo(850,200);g.lineTo(850,780);g.moveTo(640,490);g.lineTo(1060,490);g.stroke();
+ g.fillStyle='rgba(255,255,255,.55)';g.fillRect(600,180,40,640);g.fillRect(1060,180,40,640);
+ g.fillStyle=P[2];rr(g,90,830,620,250,40);g.fill();rr(g,90,760,620,140,40);g.fill();
+ g.fillStyle='rgba(255,255,255,.25)';rr(g,140,780,170,110,26);g.fill();rr(g,330,780,170,110,26);g.fill();
+ g.fillStyle='#2b2b2b';g.fillRect(380,1080,40,60);
+ g.strokeStyle='#333';g.lineWidth=8;g.beginPath();g.moveTo(1140,1180);g.lineTo(1140,560);g.stroke();
+ g.fillStyle='#f4d58d';g.beginPath();g.moveTo(1080,560);g.lineTo(1200,560);g.lineTo(1170,470);g.lineTo(1110,470);g.fill();
+ g.fillStyle='#c8b8a0';rr(g,860,1090,120,140,16);g.fill();g.fillStyle='#4f8a4a';for(const[a,b,r]of[[920,1040,70],[880,990,50],[960,980,55],[920,930,45]]){g.beginPath();g.arc(a,b,r,0,7);g.fill()}
+ g.fillStyle='rgba(0,0,0,.45)';g.font='600 34px Inter, sans-serif';g.textAlign='right';g.fillText('imagine exemplu · '+P[3],1170,1570);
+ return c;
+}
+samples=[0,1,2,3].map(k=>({bmp:sampleImg(k),cap:''}));
+
+/* ---------- data ---------- */
+function form(){
+ const v=id=>($('#'+id).value||'').trim();
+ const rent=v('deal')==='Închiriere';
+ return {rent,type:v('type'),city:v('city'),zone:v('zone'),price:+(v('price').replace(/[^\d]/g,''))||0,cur:v('cur'),area:v('area'),rooms:v('rooms'),floor:v('floor'),year:v('year'),
+ feat:v('feat').split(/[,\n]/).map(s=>s.trim()).filter(Boolean),phone:v('phone'),agent:v('agent'),desc:v('desc'),
+ hook:v('hook')||[v('type'),v('rooms')&&!/Garsonier|Teren/.test(v('type'))?v('rooms')+' camere':''].filter(Boolean).join(' ')};
+}
+function readCustom(){
+ const c=THEMES.custom;c.bg=$('#cBg').value;c.ink=$('#cInk').value;c.acc=$('#cAcc').value;c.head=$('#cFont').value;c.hw=HW[c.head]||700;c.trans=$('#cTrans').value;c.pace=+$('#cPace').value;c.card=$('#cCard').checked;
+}
+function build(){
+ readCustom();D=form();T=THEMES[theme];
+ const imgs=photos.length?photos:samples;
+ const auto=[D.rooms&&D.rooms+' camere',D.area&&D.area+' m² utili',D.floor&&'Etaj '+D.floor,D.year&&'Construit în '+D.year,...D.feat].filter(Boolean);
+ scenes=[];let s=0;const add=(type,dur,x={})=>{scenes.push({type,start:s,dur,...x});s+=dur};
+ add('intro',2.8,{img:imgs[0]});
+ let ai=0;imgs.forEach((p,i)=>add('photo',T.pace,{img:p,i,cap:p.cap||auto[ai++]||''}));
+ add('stats',2.9);
+ if(D.price)add('price',2.6);
+ add('outro',3.2);
+ total=s;blurA=blurOf(imgs[0].bmp);blurB=blurOf(imgs[imgs.length-1].bmp);
+ $('#scrub').max=total;
+}
+
+/* ---------- scenes ---------- */
+function scene(c,s,lt){
+ const th=T,d=D,hf=th.head,hw=th.hw;
+ c.globalAlpha=1;c.shadowBlur=0;
+ if(s.type==='intro'){
+  cover(c,s.img.bmp,lt/s.dur*.5,1,th.kb);tint(c,'#000',.28);shade(c,.3,.85);
+  const a1=A(lt,.15,.5),a2=A(lt,.4,.6),a3=A(lt,.7,.6);
+  const lab=d.rent?'DE ÎNCHIRIAT':'DE VÂNZARE';
+  c.font='800 46px Inter, sans-serif';const lw=c.measureText(lab).width+64;
+  c.save();c.globalAlpha=a1;c.fillStyle=th.acc;rr(c,80,980-(1-a1)*40,lw,84,42);c.fill();c.fillStyle=onAcc(th.acc);c.textBaseline='middle';c.fillText(lab,112,1023-(1-a1)*40);c.restore();
+  const h=txt(c,d.hook,80,1110,{size:hf==='Bebas Neue'?170:118,font:hf,w:hw,a:a2,dy:(1-a2)*60,shadow:1,lh:1.02});
+  const loc=[d.zone,d.city].filter(Boolean).join(', ');
+  if(loc){pin(c,100,1150+h+22,th.acc,a3);txt(c,loc,140,1150+h,{size:54,w:600,a:a3,dy:(1-a3)*30,shadow:1})}
+ }
+ else if(s.type==='photo'){
+  const u=lt/s.dur;cover(c,s.img.bmp,u,s.i,th.kb);
+  if(d.price){const p=fmt(d.price)+' '+d.cur+(d.rent?'/lună':'');c.font='800 44px Inter, sans-serif';const pw=c.measureText(p).width+56;c.save();c.globalAlpha=.94;c.fillStyle=th.acc;rr(c,80,190,pw,78,39);c.fill();c.fillStyle=onAcc(th.acc);c.textBaseline='middle';c.fillText(p,108,230);c.restore();}
+  if(s.cap){
+   const a=A(lt,.2,.45),o={size:hf==='Bebas Neue'?128:86,font:hf,w:hw,lh:1.05,maxW:W-320};
+   const m=txt(c,s.cap,0,0,{...o,measure:1}),y=H-560-m.h;
+   if(th.card){c.save();c.globalAlpha=a*.94;c.fillStyle=th.bg;rr(c,60,y-36-(1-a)*50,m.w+80,m.h+72,28);c.fill();c.restore();txt(c,s.cap,100,y,{...o,color:th.ink,a,dy:-(1-a)*50})}
+   else{shade(c,.45,.8);txt(c,s.cap,80,y,{...o,a,dy:(1-a)*60,shadow:1});c.save();c.globalAlpha=a;c.fillStyle=th.acc;c.fillRect(80,y+m.h+18,Math.min(m.w,260)*a,12);c.restore()}
+  }
+ }
+ else if(s.type==='stats'){
+  c.drawImage(blurA,0,0,W,H);tint(c,th.bg,.82);
+  txt(c,'Pe scurt',80,300,{size:hf==='Bebas Neue'?130:90,font:hf,w:hw,color:th.ink,a:A(lt,.05,.5)});
+  const it=[[d.area,'m² utili'],[d.rooms,'camere'],[d.floor,'etaj'],[d.year,'an construcție']].filter(x=>x[0]).slice(0,4);
+  const cw=(W-80*2-30)/2;
+  it.forEach((x,k)=>{const a=A(lt,.25+k*.15,.5),cx=80+(k%2)*(cw+30),cy=520+Math.floor(k/2)*300-(1-a)*40;
+   c.save();c.globalAlpha=a*.14;c.fillStyle=th.ink;rr(c,cx,cy,cw,260,30);c.fill();c.restore();
+   txt(c,x[0],cx+36,cy+36,{size:x[0].length>5?92:120,font:hf,w:hw,color:th.acc,a,maxW:cw-60,lh:1});
+   txt(c,x[1],cx+36,cy+180,{size:44,w:600,color:th.ink,a,maxW:cw-60})});
+  let y=520+Math.ceil(it.length/2)*300+30;
+  d.feat.slice(0,4).forEach((f,k)=>{const a=A(lt,.9+k*.15,.45);c.font='600 46px Inter, sans-serif';
+   c.save();c.globalAlpha=a;c.fillStyle=th.acc;c.beginPath();c.arc(104,y+30,14,0,7);c.fill();c.restore();
+   y+=txt(c,f,140,y,{size:46,w:600,color:th.ink,a,dy:(1-a)*20,maxW:W-320})+26});
+ }
+ else if(s.type==='price'){
+  c.drawImage(blurB,0,0,W,H);tint(c,th.bg,.8);
+  const a=A(lt,0,.4);
+  txt(c,d.rent?'Chirie lunară':'Preț',80,640,{size:60,w:600,color:th.ink,a});
+  const v=d.price*ease(lt/1.2);
+  const big=hf==='Bebas Neue'?260:170;
+  const h=txt(c,fmt(v)+' '+d.cur,80,740,{size:big,font:hf,w:hw,color:th.acc,a,maxW:W-160,lh:1});
+  const n=parseFloat(String(d.area).replace(',','.'));
+  if(n&&!d.rent){const a2=A(lt,1.1,.5);txt(c,fmt(d.price/n)+' '+d.cur+' / m²',80,780+h,{size:54,w:600,color:th.ink,a:a2,dy:(1-a2)*20})}
+ }
+ else if(s.type==='outro'){
+  c.fillStyle=th.bg;c.fillRect(0,0,W,H);
+  const imgs=photos.length?photos:samples,n=Math.min(3,imgs.length),tw=(W-160-(n-1)*20)/n;
+  for(let k=0;k<n;k++){const a=A(lt,k*.12,.5),x=80+k*(tw+20),y=260-(1-a)*40;c.save();c.globalAlpha=a;rr(c,x,y,tw,tw*1.25,24);c.clip();
+   const b=imgs[k].bmp,sc=Math.max(tw/b.width,tw*1.25/b.height);c.drawImage(b,x+(tw-b.width*sc)/2,y+(tw*1.25-b.height*sc)/2,b.width*sc,b.height*sc);c.restore()}
+  const y0=300+tw*1.25,a1=A(lt,.35,.5),a2=A(lt,.6,.5),a3=A(lt,.85,.5);
+  const h=txt(c,'Programează o vizionare',80,y0,{size:hf==='Bebas Neue'?150:100,font:hf,w:hw,color:th.ink,a:a1,dy:(1-a1)*40,lh:1.02});
+  if(d.phone){c.font='800 76px Inter, sans-serif';const pw=c.measureText(d.phone).width+90,py=y0+h+50;
+   const pulse=1+.03*Math.sin(lt*6)*a2;c.save();c.globalAlpha=a2;c.translate(80+pw/2,py+60);c.scale(pulse,pulse);c.fillStyle=th.acc;rr(c,-pw/2,-60,pw,120,60);c.fill();c.fillStyle=onAcc(th.acc);c.textAlign='center';c.textBaseline='middle';c.fillText(d.phone,0,4);c.restore();}
+  if(d.agent)txt(c,d.agent,80,y0+h+220,{size:50,w:600,color:th.ink,a:a3});
+ }
+}
+function draw(t,c=ctx){
+ let i=scenes.findIndex(s=>t<s.start+s.dur);if(i<0)i=scenes.length-1;
+ const s=scenes[i],lt=t-s.start,TT=s.type==='photo'||i===scenes.length-1||true?.45:.45;
+ if(i>0&&lt<TT){
+  const p=ease(lt/TT),pr=scenes[i-1],k=T.trans;
+  if(k==='flash'){scene(c,p<.5?pr:s,p<.5?t-pr.start:lt);c.save();c.globalAlpha=1-Math.abs(p-.5)*2;c.fillStyle='#fff';c.fillRect(0,0,W,H);c.restore();return}
+  c.save();if(k==='slide')c.translate(-W*.35*p,0);scene(c,pr,t-pr.start);c.restore();
+  octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,W,H);scene(octx,s,lt);
+  c.save();
+  if(k==='slide'){c.drawImage(off,W*(1-p),0);c.fillStyle='rgba(0,0,0,.25)';c.globalAlpha=1-p}
+  else if(k==='zoom'){c.globalAlpha=p;const z=1.18-.18*p;c.translate(W/2,H/2);c.scale(z,z);c.translate(-W/2,-H/2);c.drawImage(off,0,0)}
+  else{c.globalAlpha=p;c.drawImage(off,0,0)}
+  c.restore();
+ } else scene(c,s,lt);
+}
+
+/* ---------- fonts / refresh ---------- */
+async function fonts(){
+ try{await Promise.all([`${T.hw} 100px "${T.head}"`,'600 50px "Inter"','800 50px "Inter"'].map(f=>document.fonts.load(f)))}catch{}
+}
+let rt=0;
+function refresh(){clearTimeout(rt);rt=setTimeout(async()=>{if(playing||rec)return;build();await fonts();cur=Math.min(cur,total);draw(cur||1.4);sync()},100)}
+function sync(){$('#scrub').value=cur;$('#tm').textContent=mmss(cur)+' / '+mmss(total)}
+
+/* ---------- playback ---------- */
+function ensureAudio(){
+ if(!audioEl)return false;
+ if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();gain=actx.createGain();dest=actx.createMediaStreamDestination();gain.connect(actx.destination);gain.connect(dest)}
+ if(!audioEl._src){srcNode=actx.createMediaElementSource(audioEl);srcNode.connect(gain);audioEl._src=srcNode}
+ return true;
+}
+function startAudio(at){
+ if(!ensureAudio())return;actx.resume();
+ const now=actx.currentTime,g=gain.gain,left=total-at;
+ g.cancelScheduledValues(now);g.setValueAtTime(.9,now);if(left>1.6){g.setValueAtTime(.9,now+left-1.6)}g.linearRampToValueAtTime(0,now+Math.max(.05,left));
+ try{audioEl.currentTime=audioEl.duration?at%audioEl.duration:0}catch{}
+ audioEl.play().catch(()=>{});
+}
+function stopAudio(){if(audioEl)audioEl.pause()}
+async function play(){
+ if(rec)return;
+ if(playing){playing=false;cancelAnimationFrame(raf);stopAudio();$('#play').textContent='▶';return}
+ build();await fonts();if(cur>=total-.05)cur=0;
+ playing=true;$('#play').textContent='❚❚';t0=performance.now()-cur*1000;startAudio(cur);
+ const loop=()=>{cur=(performance.now()-t0)/1000;if(cur>=total){cur=total;draw(total-.001);playing=false;stopAudio();$('#play').textContent='▶';sync();return}draw(cur);sync();raf=requestAnimationFrame(loop)};loop();
+}
+$('#play').onclick=play;
+$('#scrub').oninput=e=>{if(playing){playing=false;cancelAnimationFrame(raf);stopAudio();$('#play').textContent='▶'}cur=+e.target.value;draw(Math.min(cur,total-.001));sync()};
+
+/* ---------- record ---------- */
+const MT=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+async function generate(){
+ if(rec)return;
+ if(!window.MediaRecorder||!cv.captureStream){$('#genMsg').textContent='Browserul tău nu poate înregistra video. Încearcă Chrome, Edge sau Safari recent.';return}
+ if(playing)await play();
+ build();await fonts();
+ const mt=MT.find(m=>MediaRecorder.isTypeSupported(m))||'';
+ outExt=mt.includes('mp4')?'mp4':'webm';
+ const stream=cv.captureStream(30);
+ if(ensureAudio())dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+ let r;try{r=new MediaRecorder(stream,mt?{mimeType:mt,videoBitsPerSecond:9e6}:{videoBitsPerSecond:9e6})}catch(e){$('#genMsg').textContent='Nu am putut porni înregistrarea: '+e.message;return}
+ const chunks=[];r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ const done=new Promise(res=>r.onstop=res);
+ rec=true;$('#genBtn').disabled=true;$('#play').disabled=true;$('#bar').hidden=false;$('#res').hidden=true;
+ $('#genMsg').textContent='Se generează… ține pagina deschisă și vizibilă până la final.';
+ draw(0);r.start(250);cur=0;startAudio(0);t0=performance.now();
+ await new Promise(res=>{const loop=()=>{cur=(performance.now()-t0)/1000;if(cur>=total){draw(total-.001);res();return}draw(cur);sync();$('#bar i').style.width=(cur/total*100)+'%';requestAnimationFrame(loop)};loop()});
+ await new Promise(r2=>setTimeout(r2,250));r.stop();await done;stopAudio();
+ stream.getVideoTracks().forEach(t=>t.stop());
+ outBlob=new Blob(chunks,{type:(r.mimeType||mt||'video/webm').split(';')[0]});
+ const url=URL.createObjectURL(outBlob);$('#out').src=url;$('#dlA').href=url;$('#dlA').download='video-imobil.'+outExt;
+ rec=false;$('#genBtn').disabled=false;$('#play').disabled=false;$('#bar i').style.width='100%';
+ $('#genMsg').textContent=`Gata: ${mmss(total)} · ${(outBlob.size/1048576).toFixed(1)} MB · ${outExt.toUpperCase()} 1080×1920`;
+ $('#res').hidden=false;$('#dlBtn').hidden=!dl;$('#dlA').hidden=!!dl;$('#dlMsg').textContent='';sync();
+}
+$('#genBtn').onclick=generate;
+document.addEventListener('visibilitychange',()=>{if(rec&&document.hidden)$('#genMsg').textContent='Atenție: pagina a fost ascunsă, video-ul poate sări cadre. Rămâi pe pagină și generează din nou dacă e nevoie.'});
+$('#dlBtn').onclick=async()=>{
+ if(!dl||!outBlob)return;$('#dlMsg').textContent='';
+ try{await dl.save({filename:'video-imobil.'+outExt,data:outBlob});$('#dlMsg').textContent='Salvat.'}
+ catch(e){const c=e&&e.code;$('#dlMsg').textContent=c==='declined'?'Descărcare anulată.':c==='rate_limited'?'Încearcă din nou peste câteva secunde.':c==='host_unavailable'?'Deschide pagina pe calculator sau în browser ca să salvezi.':'Nu s-a putut salva aici.';if(!['declined','rate_limited'].includes(c)){$('#dlBtn').hidden=true;$('#dlA').hidden=false}}
+};
+
+/* ---------- photos ---------- */
+async function addFiles(list){
+ const fs=[...list].filter(f=>f.type.startsWith('image/')).slice(0,20-photos.length);
+ if(!fs.length)return;$('#pinfo').textContent='Se încarcă pozele…';
+ for(const f of fs){try{let b=await createImageBitmap(f);const m=Math.max(b.width,b.height);if(m>2200){const k=2200/m;const r=await createImageBitmap(b,{resizeWidth:Math.round(b.width*k),resizeHeight:Math.round(b.height*k),resizeQuality:'high'});b.close&&b.close();b=r}photos.push({bmp:b,url:URL.createObjectURL(f),cap:''})}catch{}}
+ renderPhotos();refresh();
+}
+function renderPhotos(){
+ $('#plist').innerHTML=photos.map((p,i)=>`<li><img src="${p.url}" alt="Poza ${i+1}"><input class="cap" data-i="${i}" placeholder="Text pe poză" value="${esc(p.cap)}" aria-label="Text pe poza ${i+1}"><div class="pb"><button data-a="l" data-i="${i}" aria-label="Mută mai devreme">←</button><button data-a="r" data-i="${i}" aria-label="Mută mai târziu">→</button><button data-a="x" data-i="${i}" aria-label="Șterge poza">×</button></div></li>`).join('');
+ $('#pinfo').textContent=photos.length?`${photos.length} ${photos.length===1?'poză':'poze'} · ${photos.length>=20?'ai atins limita de 20':'poți adăuga până la 20'}. Pozele goale de text primesc automat camerele, suprafața și dotările.`:'Până încarci pozele tale, previzualizarea folosește 4 imagini de exemplu.';
+}
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,a=b.dataset.a;
+ if(a==='x'){URL.revokeObjectURL(photos[i].url);photos.splice(i,1)}else{const j=a==='l'?i-1:i+1;if(j<0||j>=photos.length)return;[photos[i],photos[j]]=[photos[j],photos[i]]}
+ renderPhotos();refresh()});
+$('#plist').addEventListener('input',e=>{if(e.target.classList.contains('cap')){photos[+e.target.dataset.i].cap=e.target.value;refresh()}});
+const drop=$('#drop');
+drop.onclick=()=>$('#file').click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}};
+$('#file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};drop.ondragleave=()=>drop.classList.remove('on');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');addFiles(e.dataTransfer.files)};
+
+/* ---------- themes ---------- */
+function renderThemes(){
+ $('#themes').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button class="th" data-k="${k}" aria-pressed="${k===theme}"><div class="sw" style="background:${t.bg};color:${t.ink}"><b style="font-family:'${t.head}';font-weight:${t.hw}">Aa</b><i style="background:${t.acc}"></i></div><strong>${esc(t.name)}</strong><small>${esc(t.d)}</small></button>`).join('');
+}
+$('#themes').onclick=e=>{const b=e.target.closest('.th');if(!b)return;theme=b.dataset.k;$('#customBox').hidden=theme!=='custom';renderThemes();refresh()};
+['cBg','cInk','cAcc','cFont','cTrans','cPace','cCard'].forEach(id=>$('#'+id).addEventListener('input',()=>{readCustom();renderThemes();refresh()}));
+
+/* ---------- music ---------- */
+$('#musBtn').onclick=()=>$('#mus').click();
+$('#mus').onchange=e=>{const f=e.target.files[0];if(!f)return;if(audioEl){audioEl.pause();if(audioEl._src)audioEl._src.disconnect()}
+ audioEl=new Audio(URL.createObjectURL(f));audioEl.loop=true;$('#musName').textContent=f.name;$('#musX').hidden=false;e.target.value=''};
+$('#musX').onclick=()=>{if(audioEl){audioEl.pause();if(audioEl._src)audioEl._src.disconnect()}audioEl=null;$('#musName').textContent='Fără muzică';$('#musX').hidden=true};
+
+/* ---------- AI ---------- */
+async function askJSON(prompt){
+ try{if(ai.json)return await ai.json(prompt)}catch(e){if(e&&e.code==='not_granted')throw e}
+ const r=await ai(prompt);const m=String(r.text).match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:r.text);
+}
+$('#aiTxt').onclick=async()=>{
+ const d=form(),n=(photos.length||samples.length),b=$('#aiTxt');b.disabled=true;$('#aiMsg').textContent='Se scriu textele…';
+ try{
+  const j=await askJSON(`Ești copywriter imobiliar pentru TikTok în România. Date despre imobil (JSON): ${JSON.stringify({tranzactie:d.rent?'închiriere':'vânzare',tip:d.type,oras:d.city,zona:d.zone,pret:d.price+' '+d.cur,suprafata:d.area,camere:d.rooms,etaj:d.floor,an:d.year,dotari:d.feat,descriere:d.desc})}
+Scrie în română, fără emoji în hook și captions. Răspunde DOAR cu JSON valid de forma:
+{"hook":"titlu de deschidere, max 5 cuvinte, atrăgător","captions":[exact ${n} texte scurte, max 5 cuvinte fiecare, câte unul pentru fiecare poză în ordine; nu ghici camera din poză, folosește atuurile din date],"post":"descriere pentru postarea TikTok, 2-3 propoziții, cu un apel la acțiune, apoi 6-8 hashtag-uri relevante în română"}`);
+  if(j.hook)$('#hook').value=j.hook;
+  const imgs=photos.length?photos:samples;(j.captions||[]).forEach((c,i)=>{if(imgs[i]&&!imgs[i].cap)imgs[i].cap=String(c)});
+  if(photos.length)renderPhotos();
+  if(j.post){$('#post').value=j.post;$('#postBox').hidden=false}
+  $('#aiMsg').textContent='Gata. Poți edita orice text.';refresh();
+ }catch(e){$('#aiMsg').textContent=e&&e.code==='rate_limited'?'Prea multe cereri, încearcă peste un minut.':e&&e.code==='not_granted'?'AI nu e disponibil aici.':'Nu am putut genera textele. Încearcă din nou.'}
+ b.disabled=false;
+};
+$('#aiTheme').onclick=async()=>{
+ const q=$('#cdesc').value.trim();if(!q){$('#aiThemeMsg').textContent='Scrie întâi o descriere.';return}
+ const b=$('#aiTheme');b.disabled=true;$('#aiThemeMsg').textContent='Se creează tema…';
+ try{
+  const j=await askJSON(`Ești designer de video pentru TikTok imobiliar. Din descrierea utilizatorului: "${q}", alege parametrii unei teme. Răspunde DOAR cu JSON valid: {"bg":"#rrggbb culoare de fundal","ink":"#rrggbb text, contrast puternic cu bg","acc":"#rrggbb accent, distinct de bg","head":"unul din: Archivo Black, Bebas Neue, Playfair Display, Fraunces, Montserrat","trans":"unul din: fade, slide, zoom, flash","pace":"unul din: 1.7, 2.5, 3.2 (rapid, normal, lent)","card":true sau false}`);
+  const hex=v=>/^#[0-9a-f]{6}$/i.test(v);
+  if(hex(j.bg))$('#cBg').value=j.bg;if(hex(j.ink))$('#cInk').value=j.ink;if(hex(j.acc))$('#cAcc').value=j.acc;
+  if(HW[j.head])$('#cFont').value=j.head;if(['fade','slide','zoom','flash'].includes(j.trans))$('#cTrans').value=j.trans;
+  if(['1.7','2.5','3.2'].includes(String(j.pace)))$('#cPace').value=String(j.pace);$('#cCard').checked=!!j.card;
+  readCustom();renderThemes();refresh();$('#aiThemeMsg').textContent='Tema e gata, o poți ajusta mai jos.';
+ }catch(e){$('#aiThemeMsg').textContent='Nu am putut crea tema. Alege manual culorile.'}
+ b.disabled=false;
+};
+$('#copyPost').onclick=async()=>{try{await navigator.clipboard.writeText($('#post').value);$('#copyMsg').textContent='Copiat.'}catch{$('#post').select();$('#copyMsg').textContent='Selectat, apasă Ctrl+C.'}};
+
+/* ---------- init ---------- */
+document.querySelectorAll('main section:first-child input, main section:first-child select, main section:first-child textarea').forEach(el=>el.addEventListener('input',refresh));
+renderThemes();renderPhotos();build();draw(1.4);sync();
+fonts().then(()=>{if(!playing&&!rec)draw(Math.max(cur,1.4))});
+document.fonts.ready.then(()=>{if(!playing&&!rec&&cur===0)draw(1.4)});
+(async()=>{const use=window.claude&&window.claude.use;if(!use)return;
+ try{dl=await use('downloads')}catch{}if(dl&&outBlob){$('#dlBtn').hidden=false;$('#dlA').hidden=true}
+ try{ai=await use('sample')}catch{}if(ai){$('#aiBox').hidden=false;$('#aiTheme').hidden=false}
+})();
+}
+</script>
+</body>

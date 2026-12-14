@@ -496,15 +496,20 @@ $('#copyPost').onclick = async () => {
 };
 
 /* ---------- cine publică ---------- */
+// [eticheta câmpului, numele de exemplu]
 const SELLER_LABEL: Record<Seller, [string, string]> = {
-  agency: ['Nume agenție', 'ex. Agenția Imobiliara Nord'],
-  agent: ['Nume agent', 'ex. Andrei Popescu'],
-  owner: ['Numele tău', 'ex. Maria Ionescu'],
+  agency: ['Nume agenție', 'Agenția Exemplu'],
+  agent: ['Nume agent', 'Andrei Popescu'],
+  owner: ['Numele tău', 'Maria Ionescu'],
 };
+const EXAMPLE_NAMES = Object.values(SELLER_LABEL).map(([, ex]) => ex);
 function syncSeller() {
-  const [label, ph] = SELLER_LABEL[val('seller') as Seller];
+  const [label, ex] = SELLER_LABEL[val('seller') as Seller];
+  const name = $<HTMLInputElement>('#agent');
   $('#agentLbl').textContent = label;
-  $<HTMLInputElement>('#agent').placeholder = ph;
+  name.placeholder = `ex. ${ex}`;
+  // Numele de exemplu se schimbă odată cu rolul; un nume scris de utilizator rămâne neatins.
+  if (EXAMPLE_NAMES.includes(name.value.trim())) name.value = ex;
 }
 $('#seller').addEventListener('change', syncSeller);
 syncSeller();

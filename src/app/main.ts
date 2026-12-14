@@ -106,7 +106,8 @@ function getSound(): Promise<AudioBuffer | null> {
 }
 
 let actx: AudioContext | null = null;
-let audioNode: AudioBufferSourceNode | null = null;
+// toate sunetele pornite, ca pauza să le poată opri pe toate
+const audioNodes = new Set<AudioBufferSourceNode>();
 function startPreviewAudio(at: number, sound: AudioBuffer | null) {
   if (!sound || at >= sound.duration) return;
   actx ??= new AudioContext();
@@ -114,20 +115,27 @@ function startPreviewAudio(at: number, sound: AudioBuffer | null) {
   const src = actx.createBufferSource();
   src.buffer = sound;
   src.connect(actx.destination);
+  src.onended = () => audioNodes.delete(src);
   src.start(0, at);
-  audioNode = src;
+  audioNodes.add(src);
 }
 function stopPreviewAudio() {
-  try {
-    audioNode?.stop();
-  } catch {
-    /* deja oprit */
+  for (const n of audioNodes) {
+    try {
+      n.stop();
+    } catch {
+      /* deja oprit */
+    }
   }
-  audioNode = null;
+  audioNodes.clear();
 }
+
+// Fiecare pornire primește un număr; o pornire mai veche, încă în așteptarea sunetului, nu mai pornește nimic.
+let playId = 0;
 
 function pause() {
   playing = false;
+  playId++;
   cancelAnimationFrame(raf);
   stopPreviewAudio();
   $('#play').textContent = '▶';
@@ -140,9 +148,10 @@ async function togglePlay() {
   await loadThemeFonts(tl.theme);
   if (cur >= tl.total - 0.05) cur = 0;
   playing = true;
+  const id = ++playId;
   $('#play').textContent = '❚❚';
   const sound = await getSound();
-  if (!playing) return;
+  if (!playing || id !== playId) return;
   const t0 = performance.now() - cur * 1000;
   startPreviewAudio(cur, sound);
   const loop = () => {
@@ -395,7 +404,11 @@ $('#themes').onclick = (e) => {
   themeKey = b.dataset.k!;
   $('#customBox').hidden = themeKey !== 'custom';
   renderThemes();
-  refresh();
+  // în timpul redării: o reiau de unde era, cu tema nouă (imagine și sunet)
+  if (playing) {
+    pause();
+    void togglePlay();
+  } else refresh();
 };
 $('#cFont').innerHTML = Object.keys(HEAD_FONTS).map((f) => `<option>${f}</option>`).join('');
 for (const id of ['cBg', 'cInk', 'cAcc', 'cFont', 'cTrans', 'cPace', 'cCard']) {

@@ -2,7 +2,7 @@ import {
   AudioBufferSource, BufferTarget, CanvasSource, Mp4OutputFormat, Output, QUALITY_HIGH, canEncodeAudio, canEncodeVideo,
   type AudioCodec,
 } from 'mediabunny';
-import { renderSoundtrack } from './audio';
+
 import { FrameRenderer } from './scenes';
 import type { Timeline } from './types';
 import { FPS, H, W, makeCanvas } from './util';
@@ -19,10 +19,11 @@ export type Progress = (fraction: number) => void;
 const yieldToUI = () => new Promise<void>((r) => setTimeout(r, 0));
 
 /** Exportă video-ul: încearcă întâi WebCodecs, apoi înregistrarea în timp real. */
-export async function exportVideo(tl: Timeline, music: AudioBuffer | null, onProgress: Progress): Promise<ExportResult> {
-  const fast = await fastExportSupport(!!music);
-  if (fast) return exportFast(tl, music, onProgress, fast.audioCodec);
-  return exportRealtime(tl, music, onProgress);
+/** `sound` = coloana sonoră gata făcută (vezi renderAudio), exact cât video-ul; null = fără sunet. */
+export async function exportVideo(tl: Timeline, sound: AudioBuffer | null, onProgress: Progress): Promise<ExportResult> {
+  const fast = await fastExportSupport(!!sound);
+  if (fast) return exportFast(tl, sound, onProgress, fast.audioCodec);
+  return exportRealtime(tl, sound, onProgress);
 }
 
 async function fastExportSupport(withAudio: boolean): Promise<{ audioCodec: AudioCodec | null } | null> {
@@ -51,7 +52,7 @@ async function fastExportSupport(withAudio: boolean): Promise<{ audioCodec: Audi
 const canAacEncode = () => canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: 48000, quality: QUALITY_HIGH });
 
 /** Randare cadru cu cadru prin WebCodecs, direct în MP4 (H.264). Nu depinde de ceasul real. */
-async function exportFast(tl: Timeline, music: AudioBuffer | null, onProgress: Progress, audioCodec: AudioCodec | null): Promise<ExportResult> {
+async function exportFast(tl: Timeline, sound: AudioBuffer | null, onProgress: Progress, audioCodec: AudioCodec | null): Promise<ExportResult> {
   const canvas = makeCanvas(W, H);
   const ctx = canvas.getContext('2d')!;
   const renderer = new FrameRenderer();
@@ -60,7 +61,7 @@ async function exportFast(tl: Timeline, music: AudioBuffer | null, onProgress: P
   const video = new CanvasSource(canvas, { codec: 'avc', quality: QUALITY_HIGH, keyFrameInterval: 2 });
   output.addVideoTrack(video, { frameRate: FPS });
   let audio: AudioBufferSource | null = null;
-  if (music && audioCodec) {
+  if (sound && audioCodec) {
     audio = new AudioBufferSource({ codec: audioCodec, quality: QUALITY_HIGH });
     output.addAudioTrack(audio);
   }
@@ -78,8 +79,8 @@ async function exportFast(tl: Timeline, music: AudioBuffer | null, onProgress: P
   }
   video.close();
 
-  if (audio && music) {
-    await audio.add(await renderSoundtrack(music, tl.total));
+  if (audio && sound) {
+    await audio.add(sound);
     audio.close();
   }
   await output.finalize();
@@ -99,7 +100,7 @@ const RECORDER_TYPES = [
 ];
 
 /** Rezervă pentru browserele fără WebCodecs: înregistrează canvas-ul în timp real cu MediaRecorder. */
-async function exportRealtime(tl: Timeline, music: AudioBuffer | null, onProgress: Progress): Promise<ExportResult> {
+async function exportRealtime(tl: Timeline, sound: AudioBuffer | null, onProgress: Progress): Promise<ExportResult> {
   if (typeof MediaRecorder === 'undefined') throw new Error('Browserul nu poate genera video. Încearcă Chrome, Edge sau Safari recent.');
   const canvas = makeCanvas(W, H);
   const ctx = canvas.getContext('2d')!;
@@ -109,11 +110,11 @@ async function exportRealtime(tl: Timeline, music: AudioBuffer | null, onProgres
 
   let actx: AudioContext | null = null;
   let src: AudioBufferSourceNode | null = null;
-  if (music) {
+  if (sound) {
     actx = new AudioContext();
     const dest = actx.createMediaStreamDestination();
     src = actx.createBufferSource();
-    src.buffer = await renderSoundtrack(music, tl.total);
+    src.buffer = sound;
     src.connect(dest);
     dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
   }

@@ -1,9 +1,10 @@
 import './style.css';
 import {
-  FrameRenderer, HEAD_FONTS, THEMES, buildTimeline, decodeAudioFile, exportVideo, loadThemeFonts, mmss, samplePhotos,
+  FrameRenderer, HEAD_FONTS, THEMES, buildTimeline, decodeAudioFile, exportVideo, loadThemeFonts, mmss, renderAudio, samplePhotos,
   type ExportResult, type Listing, type Seller, type Photo, type Theme, type Timeline, type Transition,
 } from '../engine';
 import { aiAvailable, askJSON, ready, saveFile } from './platform';
+import { guessTheme } from './describe';
 
 const MAX_PHOTOS = 20;
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
@@ -87,23 +88,33 @@ function refresh() {
   }, 100);
 }
 
+/* ---------- sunet ---------- */
+// Coloana sonoră (muzică + efecte) se construiește o dată pentru fiecare variantă a video-ului
+// și se refolosește la previzualizare și la export.
+let musicId = 0;
+let soundKey = '';
+let soundJob: Promise<AudioBuffer | null> = Promise.resolve(null);
+function getSound(): Promise<AudioBuffer | null> {
+  const opts = { music, sfx: $<HTMLInputElement>('#sfxOn').checked, score: $<HTMLInputElement>('#scoreOn').checked };
+  const th = tl.theme;
+  const key = JSON.stringify([tl.scenes.map((s) => [s.type, s.dur, s.start]), th.style, th.trans, th.pace, musicId, opts.sfx, opts.score]);
+  if (key !== soundKey) {
+    soundKey = key;
+    soundJob = renderAudio(tl, opts).catch(() => null);
+  }
+  return soundJob;
+}
+
 let actx: AudioContext | null = null;
 let audioNode: AudioBufferSourceNode | null = null;
-function startPreviewAudio(at: number) {
-  if (!music) return;
+function startPreviewAudio(at: number, sound: AudioBuffer | null) {
+  if (!sound || at >= sound.duration) return;
   actx ??= new AudioContext();
   void actx.resume();
   const src = actx.createBufferSource();
-  src.buffer = music;
-  src.loop = true;
-  const gain = actx.createGain();
-  const now = actx.currentTime;
-  const left = tl.total - at;
-  gain.gain.setValueAtTime(0.9, now);
-  if (left > 1.6) gain.gain.setValueAtTime(0.9, now + left - 1.6);
-  gain.gain.linearRampToValueAtTime(0, now + Math.max(0.05, left));
-  src.connect(gain).connect(actx.destination);
-  src.start(0, at % music.duration);
+  src.buffer = sound;
+  src.connect(actx.destination);
+  src.start(0, at);
   audioNode = src;
 }
 function stopPreviewAudio() {
@@ -130,8 +141,10 @@ async function togglePlay() {
   if (cur >= tl.total - 0.05) cur = 0;
   playing = true;
   $('#play').textContent = '❚❚';
+  const sound = await getSound();
+  if (!playing) return;
   const t0 = performance.now() - cur * 1000;
-  startPreviewAudio(cur);
+  startPreviewAudio(cur, sound);
   const loop = () => {
     cur = (performance.now() - t0) / 1000;
     if (cur >= tl.total) {
@@ -171,7 +184,10 @@ async function generate() {
   msg.textContent = 'Se generează…';
   const started = performance.now();
   try {
-    result = await exportVideo(tl, music, (f) => {
+    msg.textContent = 'Se pregătește sunetul…';
+    const sound = await getSound();
+    msg.textContent = 'Se generează…';
+    result = await exportVideo(tl, sound, (f) => {
       bar.style.width = `${f * 100}%`;
     });
     const secs = ((performance.now() - started) / 1000).toFixed(1);
@@ -401,19 +417,24 @@ musInput.onchange = async () => {
   try {
     if (playing) pause();
     music = await decodeAudioFile(f);
+    musicId++;
     $('#musName').textContent = `${f.name} · ${mmss(music.duration)}`;
     $('#musX').hidden = false;
   } catch {
     music = null;
+    musicId++;
     $('#musName').textContent = 'Fișierul audio nu poate fi citit.';
   }
 };
 $('#musX').onclick = () => {
   if (playing) pause();
   music = null;
-  $('#musName').textContent = 'Fără muzică';
+  musicId++;
+  $('#musName').textContent = '';
   $('#musX').hidden = true;
 };
+
+for (const id of ['sfxOn', 'scoreOn']) $('#' + id).addEventListener('change', () => playing && pause());
 
 /* ---------- AI ---------- */
 $('#aiTxt').onclick = async () => {
@@ -452,10 +473,38 @@ Scrie în română, fără emoji în hook și captions. Răspunde DOAR cu JSON v
   btn.disabled = false;
 };
 
+/** Pune valorile în controalele temei proprii și redesenează. */
+function applyCustom(v: { bg?: string; ink?: string; acc?: string; head?: string; trans?: string; pace?: string; card?: boolean }) {
+  const hex = (x: unknown): x is string => typeof x === 'string' && /^#[0-9a-f]{6}$/i.test(x);
+  const set = (id: string, x: string) => ($<HTMLInputElement>('#' + id).value = x);
+  const transitions = [...$<HTMLSelectElement>('#cTrans').options].map((o) => o.value);
+  if (hex(v.bg)) set('cBg', v.bg);
+  if (hex(v.ink)) set('cInk', v.ink);
+  if (hex(v.acc)) set('cAcc', v.acc);
+  if (typeof v.head === 'string' && HEAD_FONTS[v.head]) set('cFont', v.head);
+  if (transitions.includes(String(v.trans))) set('cTrans', String(v.trans));
+  if (['1.7', '2.5', '3.2'].includes(String(v.pace))) set('cPace', String(v.pace));
+  if (typeof v.card === 'boolean') $<HTMLInputElement>('#cCard').checked = v.card;
+  readCustomTheme();
+  renderThemes();
+  refresh();
+}
+
 $('#aiTheme').onclick = async () => {
   const q = val('cdesc');
   if (!q) {
     $('#aiThemeMsg').textContent = 'Scrie întâi o descriere.';
+    return;
+  }
+  // fără AI: cuvinte-cheie din descriere
+  if (!aiAvailable()) {
+    const g = guessTheme(q);
+    if (!g.found.length) {
+      $('#aiThemeMsg').textContent = 'Nu am recunoscut nimic. Încearcă culori (alb, albastru, auriu) și stări (elegant, modern, cald, dinamic, calm).';
+      return;
+    }
+    applyCustom(g);
+    $('#aiThemeMsg').textContent = `Am aplicat: ${g.found.join(', ')}. O poți ajusta mai jos.`;
     return;
   }
   const btn = $<HTMLButtonElement>('#aiTheme');
@@ -467,21 +516,14 @@ $('#aiTheme').onclick = async () => {
     const j = await askJSON<Record<string, unknown>>(
       `Ești designer de video pentru TikTok imobiliar. Din descrierea utilizatorului: "${q}", alege parametrii unei teme. Răspunde DOAR cu JSON valid: {"bg":"#rrggbb culoare de fundal","ink":"#rrggbb text, contrast puternic cu bg","acc":"#rrggbb accent, distinct de bg","head":"unul din: ${fonts}","trans":"unul din: ${transitions.join(', ')} (drop = cădere, blade = lamă pe diagonală, blinds = jaluzele, flip = plăci care se întorc, slit = fantă de lumină, warp = hiperspațiu, splat = bulgăre de zăpadă)","pace":"unul din: 1.7, 2.5, 3.2 (rapid, normal, lent)","card":true sau false}`,
     );
-    const hex = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
-    const set = (id: string, v: string) => ($<HTMLInputElement>('#' + id).value = v);
-    if (hex(j.bg)) set('cBg', j.bg);
-    if (hex(j.ink)) set('cInk', j.ink);
-    if (hex(j.acc)) set('cAcc', j.acc);
-    if (typeof j.head === 'string' && HEAD_FONTS[j.head]) set('cFont', j.head);
-    if (transitions.includes(String(j.trans))) set('cTrans', String(j.trans));
-    if (['1.7', '2.5', '3.2'].includes(String(j.pace))) set('cPace', String(j.pace));
-    $<HTMLInputElement>('#cCard').checked = !!j.card;
-    readCustomTheme();
-    renderThemes();
-    refresh();
+    applyCustom({ ...j, card: !!j.card } as Parameters<typeof applyCustom>[0]);
     $('#aiThemeMsg').textContent = 'Tema e gata, o poți ajusta mai jos.';
   } catch {
-    $('#aiThemeMsg').textContent = 'Nu am putut crea tema. Alege manual culorile.';
+    const g = guessTheme(q);
+    if (g.found.length) {
+      applyCustom(g);
+      $('#aiThemeMsg').textContent = `AI-ul nu a răspuns; am aplicat după cuvinte-cheie: ${g.found.join(', ')}.`;
+    } else $('#aiThemeMsg').textContent = 'Nu am putut crea tema. Alege manual culorile.';
   }
   btn.disabled = false;
 };
@@ -523,6 +565,6 @@ void document.fonts.ready.then(() => !playing && drawAt(cur || 1.4));
 void ready.then(() => {
   if (aiAvailable()) {
     $('#aiBox').hidden = false;
-    $('#aiTheme').hidden = false;
+    $('#aiTheme').textContent = 'Creează tema cu AI';
   }
 });

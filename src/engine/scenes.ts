@@ -124,6 +124,15 @@ function drawScene(c: Ctx, tl: Timeline, s: Scene, lt: number) {
   c.restore();
 }
 
+/** Tranziția care intră în scena `i` și durata ei (aceeași pentru imagine și pentru sunet). */
+export function transitionAt(tl: Timeline, i: number): { kind: Transition; dur: number } {
+  const sc = tl.scenes;
+  const style = tl.theme.style ? STYLES[tl.theme.style] : undefined;
+  const prev = sc[i - 1];
+  const kind: Transition = prev ? (style ? style.transition(prev, sc[i], i) : tl.theme.trans) : 'fade';
+  return { kind, dur: style?.dur ?? transitionDur(kind) };
+}
+
 /**
  * Desenează cadre complete ale video-ului. Fiecare instanță are propriile canvasuri auxiliare
  * pentru tranziții, așa că previzualizarea și exportul pot rula independent.
@@ -142,8 +151,7 @@ export class FrameRenderer {
     const lt = t - s.start;
     const style = tl.theme.style ? STYLES[tl.theme.style] : undefined;
     const prev = sc[i - 1];
-    const kind: Transition = prev ? (style ? style.transition(prev, s, i) : tl.theme.trans) : 'fade';
-    const td = style?.dur ?? transitionDur(kind);
+    const { kind, dur: td } = transitionAt(tl, i);
 
     c.save();
     if (i === 0 || lt >= td) {

@@ -56,7 +56,8 @@
 <div id="themes"></div>
 <div id="customBox" hidden>
 <label>Descrie tema dorită<textarea id="cdesc" placeholder="ex. elegant, mediteranean, alb cu albastru, calm, tranziții line"></textarea></label>
-<div class="row" style="margin:10px 0 14px"><button class="btn g" id="aiTheme" hidden>Creează tema cu AI</button><span class="sub" id="aiThemeMsg"></span></div>
+<div class="row" style="margin:10px 0 14px"><button class="btn p" id="aiTheme">Aplică descrierea</button><span class="sub" id="aiThemeMsg"></span></div>
+<p class="sub">Sau alege direct mai jos: orice schimbare se vede imediat în previzualizare.</p>
 <div class="grid">
 <div class="colors wide"><label><input type="color" id="cBg" value="#1d3557">Fundal</label><label><input type="color" id="cInk" value="#f1faee">Text</label><label><input type="color" id="cAcc" value="#e9c46a">Accent</label></div>
 <label>Font titluri<select id="cFont"></select></label>
@@ -68,9 +69,12 @@
 </section>
 
 <section class="c">
-<h2>Muzică</h2>
-<p class="sub">Opțional. Folosește doar muzică pe care ai voie să o publici (de ex. Pixabay Music, YouTube Audio Library), altfel TikTok poate bloca sunetul.</p>
-<div class="row"><button class="btn" id="musBtn">Alege un fișier audio</button><span id="musName" class="sub">Fără muzică</span><button class="btn" id="musX" hidden>Elimină</button></div>
+<h2>Sunet</h2>
+<p class="sub">Video-ul are din start o muzică originală, compusă pe loc după tema aleasă, și efecte sonore sincronizate cu tranzițiile. Le poți opri sau poți pune muzica ta.</p>
+<label class="check"><input type="checkbox" id="sfxOn" checked> Efecte sonore (whoosh, pop, clinchet la preț)</label>
+<label class="check"><input type="checkbox" id="scoreOn" checked> Muzică generată pentru temă</label>
+<div class="row"><button class="btn" id="musBtn">Folosește muzica ta</button><span id="musName" class="sub"></span><button class="btn" id="musX" hidden>Elimină</button></div>
+<p class="sub">Muzica ta înlocuiește muzica generată. Folosește doar muzică pe care ai voie să o publici (de ex. Pixabay Music, YouTube Audio Library), altfel TikTok poate bloca sunetul.</p>
 <input type="file" id="mus" accept="audio/*" hidden>
 </section>
 

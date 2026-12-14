@@ -1,3 +1,5 @@
+# Publică automat site-ul pe GitHub Pages la fiecare push pe main.
+# Activare (o singură dată): Settings → Pages → Source: GitHub Actions.
 name: Deploy pe GitHub Pages
 
 on:

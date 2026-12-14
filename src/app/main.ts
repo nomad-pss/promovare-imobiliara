@@ -1,7 +1,7 @@
 import './style.css';
 import {
   FrameRenderer, HEAD_FONTS, THEMES, buildTimeline, decodeAudioFile, exportVideo, loadThemeFonts, mmss, samplePhotos,
-  type ExportResult, type Listing, type Photo, type Theme, type Timeline, type Transition,
+  type ExportResult, type Listing, type Seller, type Photo, type Theme, type Timeline, type Transition,
 } from '../engine';
 import { aiAvailable, askJSON, ready, saveFile } from './platform';
 
@@ -42,6 +42,7 @@ function readListing(): Listing {
     year: val('year'),
     feat: val('feat').split(/[,\n]/).map((s) => s.trim()).filter(Boolean),
     phone: val('phone'),
+    seller: val('seller') as Seller,
     agent: val('agent'),
     desc: val('desc'),
     hook: val('hook') || [type, rooms && !/Garsonier|Teren/.test(type) ? `${rooms} camere` : ''].filter(Boolean).join(' '),
@@ -424,6 +425,7 @@ $('#aiTxt').onclick = async () => {
   try {
     const data = {
       tranzactie: d.rent ? 'închiriere' : 'vânzare', tip: d.type, oras: d.city, zona: d.zone, pret: `${d.price} ${d.cur}`,
+      publicat_de: { agency: 'agenție imobiliară', agent: 'agent imobiliar', owner: 'proprietar (fără agenție)' }[d.seller],
       suprafata: d.area, camere: d.rooms, etaj: d.floor, an: d.year, dotari: d.feat, descriere: d.desc,
     };
     const j = await askJSON<{ hook?: string; captions?: string[]; post?: string }>(
@@ -492,6 +494,20 @@ $('#copyPost').onclick = async () => {
     $('#copyMsg').textContent = 'Selectat, apasă Ctrl+C.';
   }
 };
+
+/* ---------- cine publică ---------- */
+const SELLER_LABEL: Record<Seller, [string, string]> = {
+  agency: ['Nume agenție', 'ex. Agenția Imobiliara Nord'],
+  agent: ['Nume agent', 'ex. Andrei Popescu'],
+  owner: ['Numele tău', 'ex. Maria Ionescu'],
+};
+function syncSeller() {
+  const [label, ph] = SELLER_LABEL[val('seller') as Seller];
+  $('#agentLbl').textContent = label;
+  $<HTMLInputElement>('#agent').placeholder = ph;
+}
+$('#seller').addEventListener('change', syncSeller);
+syncSeller();
 
 /* ---------- pornire ---------- */
 $('#details').addEventListener('input', refresh);

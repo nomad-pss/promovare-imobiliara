@@ -147,7 +147,12 @@ function drawScene(c: Ctx, tl: Timeline, s: Scene, lt: number) {
         c.fillText(d.phone, 0, 4);
         c.restore();
       }
-      if (d.agent) drawText(c, d.agent, 80, y0 + h + 220, { size: 50, weight: 600, color: th.ink, alpha: a3 });
+      if (d.agent) {
+        const role = d.seller === 'agent' ? 'Agent imobiliar' : d.seller === 'owner' ? 'Direct de la proprietar' : '';
+        const ny = y0 + h + 220;
+        drawText(c, d.agent, 80, ny, { size: 50, weight: 600, color: th.ink, alpha: a3 });
+        if (role) drawText(c, role, 80, ny + 66, { size: 38, weight: 500, color: th.ink, alpha: a3 * 0.75 });
+      }
       break;
     }
   }

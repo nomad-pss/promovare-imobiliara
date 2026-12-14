@@ -31,6 +31,8 @@ export interface Photo {
   url?: string;
 }
 
+export type Seller = 'agency' | 'agent' | 'owner';
+
 export interface Listing {
   rent: boolean;
   type: string;
@@ -44,6 +46,9 @@ export interface Listing {
   year: string;
   feat: string[];
   phone: string;
+  /** Cine publică anunțul. */
+  seller: Seller;
+  /** Numele agentului, al agenției sau al proprietarului. */
   agent: string;
   desc: string;
   hook: string;

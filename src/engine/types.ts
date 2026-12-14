@@ -1,7 +1,12 @@
 /** Orice sursă de imagine pe care o putem desena pe canvas și care are dimensiuni. */
 export type Img = ImageBitmap | HTMLCanvasElement | OffscreenCanvas;
 
-export type Transition = 'fade' | 'slide' | 'zoom' | 'flash';
+export type Transition =
+  | 'fade' | 'slide' | 'zoom' | 'flash'
+  | 'drop' | 'blade' | 'iris' | 'blinds' | 'flip' | 'slit' | 'portal' | 'warp' | 'splat';
+
+/** Stilurile cu scene desenate special (nu doar alte culori și fonturi). */
+export type StyleId = 'cinema' | 'space' | 'xmas';
 
 export interface Theme {
   name: string;
@@ -21,6 +26,10 @@ export interface Theme {
   kb: number;
   /** Textul de pe poze stă pe un card colorat (true) sau direct pe poză, cu umbră (false). */
   card: boolean;
+  /** A doua culoare de accent (folosită de stiluri). */
+  acc2?: string;
+  /** Stilul cu scene proprii; lipsă = scenele clasice. */
+  style?: StyleId;
 }
 
 export interface Photo {

@@ -1,13 +1,14 @@
-import type { Scene, Timeline } from './types';
+import { drawOutro } from './outro';
+import { STYLES } from './styles';
+import { composite, transitionDur } from './transitions';
+import type { Scene, Timeline, Transition } from './types';
 import {
-  H, W, appear, drawCover, drawPill, drawPin, drawText, ease, fmt, makeCanvas, measureText, onColor, roundRect, shade, tint,
+  H, W, appear, drawCover, drawPill, drawPin, drawText, ease, fmt, makeCanvas, measureText, roundRect, shade, tint,
   type Ctx,
 } from './util';
 
-const TRANSITION = 0.45;
-
-/** Desenează o singură scenă la timpul local `lt` (secunde de la începutul scenei). */
-function drawScene(c: Ctx, tl: Timeline, s: Scene, lt: number) {
+/** Scenele clasice, la timpul local `lt` (secunde de la începutul scenei). */
+function classicScene(c: Ctx, tl: Timeline, s: Scene, lt: number) {
   const th = tl.theme;
   const d = tl.listing;
   const hf = th.head;
@@ -108,63 +109,30 @@ function drawScene(c: Ctx, tl: Timeline, s: Scene, lt: number) {
       }
       break;
     }
-    case 'outro': {
-      c.fillStyle = th.bg;
-      c.fillRect(0, 0, W, H);
-      const n = Math.min(3, tl.photos.length);
-      const tw = (W - 160 - (n - 1) * 20) / n;
-      for (let k = 0; k < n; k++) {
-        const a = appear(lt, k * 0.12, 0.5);
-        const x = 80 + k * (tw + 20);
-        const y = 260 - (1 - a) * 40;
-        const img = tl.photos[k].img;
-        const sc = Math.max(tw / img.width, (tw * 1.25) / img.height);
-        c.save();
-        c.globalAlpha = a;
-        roundRect(c, x, y, tw, tw * 1.25, 24);
-        c.clip();
-        c.drawImage(img, x + (tw - img.width * sc) / 2, y + (tw * 1.25 - img.height * sc) / 2, img.width * sc, img.height * sc);
-        c.restore();
-      }
-      const y0 = 300 + tw * 1.25;
-      const a1 = appear(lt, 0.35, 0.5), a2 = appear(lt, 0.6, 0.5), a3 = appear(lt, 0.85, 0.5);
-      const h = drawText(c, 'Programează o vizionare', 80, y0, { size: bebas ? 150 : 100, font: hf, weight: hw, color: th.ink, alpha: a1, dy: (1 - a1) * 40, lh: 1.02 });
-      if (d.phone) {
-        c.font = '800 76px "Inter", sans-serif';
-        const pw = c.measureText(d.phone).width + 90;
-        const py = y0 + h + 50;
-        const pulse = 1 + 0.03 * Math.sin(lt * 6) * a2;
-        c.save();
-        c.globalAlpha = a2;
-        c.translate(80 + pw / 2, py + 60);
-        c.scale(pulse, pulse);
-        c.fillStyle = th.acc;
-        roundRect(c, -pw / 2, -60, pw, 120, 60);
-        c.fill();
-        c.fillStyle = onColor(th.acc);
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
-        c.fillText(d.phone, 0, 4);
-        c.restore();
-      }
-      if (d.agent) {
-        const role = d.seller === 'agent' ? 'Agent imobiliar' : d.seller === 'owner' ? 'Direct de la proprietar' : '';
-        const ny = y0 + h + 220;
-        drawText(c, d.agent, 80, ny, { size: 50, weight: 600, color: th.ink, alpha: a3 });
-        if (role) drawText(c, role, 80, ny + 66, { size: 38, weight: 500, color: th.ink, alpha: a3 * 0.75 });
-      }
+    case 'outro':
+      drawOutro(c, tl, lt);
       break;
-    }
   }
 }
 
+/** Desenează o scenă: cu stilul temei, dacă are una pentru acest tip de scenă, altfel clasic. */
+function drawScene(c: Ctx, tl: Timeline, s: Scene, lt: number) {
+  const fn = tl.theme.style ? STYLES[tl.theme.style].scenes[s.type] : undefined;
+  c.save();
+  if (fn) fn(c, tl, s, lt);
+  else classicScene(c, tl, s, lt);
+  c.restore();
+}
+
 /**
- * Desenează cadre complete ale video-ului. Fiecare instanță are propriul canvas auxiliar
+ * Desenează cadre complete ale video-ului. Fiecare instanță are propriile canvasuri auxiliare
  * pentru tranziții, așa că previzualizarea și exportul pot rula independent.
  */
 export class FrameRenderer {
-  private off = makeCanvas(W, H);
-  private octx = this.off.getContext('2d')!;
+  private a = makeCanvas(W, H);
+  private b = makeCanvas(W, H);
+  private actx = this.a.getContext('2d')!;
+  private bctx = this.b.getContext('2d')!;
 
   draw(c: Ctx, tl: Timeline, t: number) {
     const sc = tl.scenes;
@@ -172,48 +140,30 @@ export class FrameRenderer {
     if (i < 0) i = sc.length - 1;
     const s = sc[i];
     const lt = t - s.start;
-    if (i === 0 || lt >= TRANSITION) {
-      drawScene(c, tl, s, lt);
-      return;
-    }
-    const p = ease(lt / TRANSITION);
+    const style = tl.theme.style ? STYLES[tl.theme.style] : undefined;
     const prev = sc[i - 1];
-    const kind = tl.theme.trans;
-
-    if (kind === 'flash') {
-      if (p < 0.5) drawScene(c, tl, prev, t - prev.start);
-      else drawScene(c, tl, s, lt);
-      c.save();
-      c.globalAlpha = 1 - Math.abs(p - 0.5) * 2;
-      c.fillStyle = '#fff';
-      c.fillRect(0, 0, W, H);
-      c.restore();
-      return;
-    }
+    const kind: Transition = prev ? (style ? style.transition(prev, s, i) : tl.theme.trans) : 'fade';
+    const td = style?.dur ?? transitionDur(kind);
 
     c.save();
-    if (kind === 'slide') c.translate(-W * 0.35 * p, 0);
-    drawScene(c, tl, prev, t - prev.start);
-    c.restore();
-
-    this.octx.setTransform(1, 0, 0, 1, 0, 0);
-    this.octx.clearRect(0, 0, W, H);
-    drawScene(this.octx, tl, s, lt);
-
-    c.save();
-    if (kind === 'slide') {
-      c.drawImage(this.off, W * (1 - p), 0);
-    } else if (kind === 'zoom') {
-      c.globalAlpha = p;
-      const z = 1.18 - 0.18 * p;
-      c.translate(W / 2, H / 2);
-      c.scale(z, z);
-      c.translate(-W / 2, -H / 2);
-      c.drawImage(this.off, 0, 0);
+    if (i === 0 || lt >= td) {
+      drawScene(c, tl, s, lt);
     } else {
-      c.globalAlpha = p;
-      c.drawImage(this.off, 0, 0);
+      const jobs: [Ctx, Scene, number][] = [[this.actx, prev, t - prev.start], [this.bctx, s, lt]];
+      for (const [ctx, sc2, l] of jobs) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+        ctx.clearRect(0, 0, W, H);
+        drawScene(ctx, tl, sc2, l);
+      }
+      composite(kind, c, this.a, this.b, lt / td, tl.theme);
     }
     c.restore();
+    // decorul stilului (ninsoare, ghirlandă…) stă deasupra și curge continuu, peste tranziții
+    if (style?.overlay) {
+      c.save();
+      style.overlay(c, tl, t);
+      c.restore();
+    }
   }
 }

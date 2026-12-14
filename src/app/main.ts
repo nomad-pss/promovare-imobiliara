@@ -463,8 +463,9 @@ $('#aiTheme').onclick = async () => {
   $('#aiThemeMsg').textContent = 'Se creează tema…';
   try {
     const fonts = Object.keys(HEAD_FONTS).join(', ');
+    const transitions = [...$<HTMLSelectElement>('#cTrans').options].map((o) => o.value);
     const j = await askJSON<Record<string, unknown>>(
-      `Ești designer de video pentru TikTok imobiliar. Din descrierea utilizatorului: "${q}", alege parametrii unei teme. Răspunde DOAR cu JSON valid: {"bg":"#rrggbb culoare de fundal","ink":"#rrggbb text, contrast puternic cu bg","acc":"#rrggbb accent, distinct de bg","head":"unul din: ${fonts}","trans":"unul din: fade, slide, zoom, flash","pace":"unul din: 1.7, 2.5, 3.2 (rapid, normal, lent)","card":true sau false}`,
+      `Ești designer de video pentru TikTok imobiliar. Din descrierea utilizatorului: "${q}", alege parametrii unei teme. Răspunde DOAR cu JSON valid: {"bg":"#rrggbb culoare de fundal","ink":"#rrggbb text, contrast puternic cu bg","acc":"#rrggbb accent, distinct de bg","head":"unul din: ${fonts}","trans":"unul din: ${transitions.join(', ')} (drop = cădere, blade = lamă pe diagonală, blinds = jaluzele, flip = plăci care se întorc, slit = fantă de lumină, warp = hiperspațiu, splat = bulgăre de zăpadă)","pace":"unul din: 1.7, 2.5, 3.2 (rapid, normal, lent)","card":true sau false}`,
     );
     const hex = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
     const set = (id: string, v: string) => ($<HTMLInputElement>('#' + id).value = v);
@@ -472,7 +473,7 @@ $('#aiTheme').onclick = async () => {
     if (hex(j.ink)) set('cInk', j.ink);
     if (hex(j.acc)) set('cAcc', j.acc);
     if (typeof j.head === 'string' && HEAD_FONTS[j.head]) set('cFont', j.head);
-    if (['fade', 'slide', 'zoom', 'flash'].includes(String(j.trans))) set('cTrans', String(j.trans));
+    if (transitions.includes(String(j.trans))) set('cTrans', String(j.trans));
     if (['1.7', '2.5', '3.2'].includes(String(j.pace))) set('cPace', String(j.pace));
     $<HTMLInputElement>('#cCard').checked = !!j.card;
     readCustomTheme();

@@ -34,7 +34,7 @@ export function makeCanvas(w: number, h: number): HTMLCanvasElement {
   return c;
 }
 
-function wrap(c: Ctx, str: string, maxW: number): string[] {
+export function wrap(c: Ctx, str: string, maxW: number): string[] {
   const words = String(str).split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let line = '';
@@ -62,7 +62,7 @@ export interface TextOpts {
   shadow?: boolean;
 }
 
-function setFont(c: Ctx, o: TextOpts) {
+export function setFont(c: Ctx, o: TextOpts) {
   c.font = `${o.weight ?? 700} ${o.size}px "${o.font ?? 'Inter'}", sans-serif`;
 }
 

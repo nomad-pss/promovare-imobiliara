@@ -43,7 +43,14 @@ textarea{resize:vertical;min-height:80px}
 #drop b{display:block;font-size:17px}
 #plist{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 #plist li{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
-#plist img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+#plist img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;user-select:none;-webkit-user-select:none}
+.pimg{position:relative}
+@media (pointer:fine){.pimg{cursor:grab}}
+.grip,.pn{position:absolute;top:6px;display:grid;place-items:center;min-width:32px;height:32px;padding:0 6px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-weight:700;font-size:15px}
+.grip{left:6px;cursor:grab;touch-action:none;font-size:20px;min-width:44px;height:44px;top:4px;left:4px}
+.pn{right:6px}
+#plist.sorting,#plist.sorting *{cursor:grabbing!important;user-select:none}
+#plist li.dragging{position:relative;z-index:5;pointer-events:none;box-shadow:0 14px 30px rgba(0,0,0,.35);border-color:var(--y);opacity:.95}
 #plist input{border:0!important;border-radius:0!important;border-top:1px solid var(--line)!important}
 .pb{display:flex;border-top:1px solid var(--line)}
 .pb button{flex:1;min-height:44px;border:0;background:none;cursor:pointer;font-size:18px}

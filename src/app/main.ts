@@ -228,7 +228,7 @@ async function addFiles(list: FileList | File[]) {
 function renderPhotos() {
   $('#plist').innerHTML = photos
     .map(
-      (p, i) => `<li><img src="${p.url}" alt="Poza ${i + 1}"><input class="cap" data-i="${i}" placeholder="Text pe poză" value="${esc(p.cap)}" aria-label="Text pe poza ${i + 1}"><div class="pb"><button data-a="l" data-i="${i}" aria-label="Mută mai devreme">←</button><button data-a="r" data-i="${i}" aria-label="Mută mai târziu">→</button><button data-a="x" data-i="${i}" aria-label="Șterge poza">×</button></div></li>`,
+      (p, i) => `<li data-i="${i}"><div class="pimg"><img src="${p.url}" alt="Poza ${i + 1}" draggable="false"><span class="grip" title="Trage pentru a muta" aria-hidden="true">⠿</span><span class="pn">${i + 1}</span></div><input class="cap" data-i="${i}" placeholder="Text pe poză" value="${esc(p.cap)}" aria-label="Text pe poza ${i + 1}"><div class="pb"><button data-a="l" data-i="${i}" aria-label="Mută mai devreme">←</button><button data-a="r" data-i="${i}" aria-label="Mută mai târziu">→</button><button data-a="x" data-i="${i}" aria-label="Șterge poza">×</button></div></li>`,
     )
     .join('');
   const n = photos.length;
@@ -253,6 +253,86 @@ $('#plist').addEventListener('click', (e) => {
   renderPhotos();
   refresh();
 });
+/* Reordonare prin tragere, cu Pointer Events (merge și cu mouse, și pe touch).
+   Cu mouse-ul se poate trage de toată poza; pe touch doar de mânerul ⠿,
+   ca să rămână posibil scroll-ul paginii cu degetul pe poze. */
+type Drag = { li: HTMLLIElement; id: number; x0: number; y0: number; dx: number; dy: number; x: number; y: number; on: boolean; raf: number };
+let drag: Drag | null = null;
+const plist = $('#plist');
+
+function placeDragged(d: Drag) {
+  d.li.style.transform = '';
+  const r = d.li.getBoundingClientRect();
+  d.li.style.transform = `translate(${d.x - d.dx - r.left}px,${d.y - d.dy - r.top}px)`;
+}
+
+function dragTick() {
+  if (!drag?.on) return;
+  const edge = 70;
+  const v = drag.y < edge ? -(edge - drag.y) / 4 : drag.y > innerHeight - edge ? (drag.y - (innerHeight - edge)) / 4 : 0;
+  if (v) {
+    scrollBy(0, v);
+    moveOver(drag);
+  }
+  drag.raf = requestAnimationFrame(dragTick);
+}
+
+function moveOver(d: Drag) {
+  const over = document.elementFromPoint(d.x, d.y)?.closest<HTMLLIElement>('#plist li');
+  if (over && over !== d.li) {
+    const items = [...plist.children];
+    const after = items.indexOf(d.li) < items.indexOf(over);
+    plist.insertBefore(d.li, after ? over.nextSibling : over);
+  }
+  placeDragged(d);
+}
+
+plist.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 || drag) return;
+  const t = e.target as HTMLElement;
+  const handle = e.pointerType === 'mouse' ? t.closest('.pimg') : t.closest('.grip');
+  const li = handle?.closest<HTMLLIElement>('li');
+  if (!li) return;
+  e.preventDefault();
+  const r = li.getBoundingClientRect();
+  drag = { li, id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY, on: false, raf: 0 };
+  try {
+    plist.setPointerCapture(e.pointerId);
+  } catch {
+    /* pointer deja eliberat: tragerea continuă fără captură */
+  }
+});
+
+plist.addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+  if (!drag.on) {
+    if (Math.hypot(drag.x - drag.x0, drag.y - drag.y0) < 6) return;
+    drag.on = true;
+    drag.li.classList.add('dragging');
+    plist.classList.add('sorting');
+    drag.raf = requestAnimationFrame(dragTick);
+  }
+  moveOver(drag);
+});
+
+function endDrag(e: PointerEvent) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag;
+  drag = null;
+  cancelAnimationFrame(d.raf);
+  if (!d.on) return;
+  const order = [...plist.children].map((li) => Number((li as HTMLElement).dataset.i));
+  const old = photos;
+  photos = order.map((i) => old[i]);
+  plist.classList.remove('sorting');
+  renderPhotos();
+  if (order.some((v, i) => v !== i)) refresh();
+}
+plist.addEventListener('pointerup', endDrag);
+plist.addEventListener('pointercancel', endDrag);
+
 $('#plist').addEventListener('input', (e) => {
   const el = e.target as HTMLInputElement;
   if (!el.classList.contains('cap')) return;

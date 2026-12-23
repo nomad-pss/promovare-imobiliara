@@ -95,3 +95,5 @@ aside{position:sticky;top:16px}
 #support iframe{display:block;border:0;width:100%;padding:4px;background:#f9f9f9;border-radius:14px}
 #support p:last-child{margin:12px 0 0}
 #support a{color:inherit}
+.kofi{display:block;width:fit-content;margin:12px auto 0;padding:4px 0;border-radius:10px}
+.kofi img{display:block;height:36px;border:0}

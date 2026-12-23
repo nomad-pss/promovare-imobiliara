@@ -89,3 +89,9 @@ aside{position:sticky;top:16px}
 #res{margin-top:14px}
 #res video{width:100%;border-radius:14px;background:#000;max-height:60vh}
 #res .row{margin-top:10px}
+
+/* donații Ko-fi */
+#support{max-width:520px;margin:0 auto 60px;width:calc(100% - 32px)}
+#support iframe{display:block;border:0;width:100%;padding:4px;background:#f9f9f9;border-radius:14px}
+#support p:last-child{margin:12px 0 0}
+#support a{color:inherit}

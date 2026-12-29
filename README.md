@@ -4,6 +4,15 @@ Platformă în care proprietarul sau agentul imobiliar completează detaliile un
 
 Totul rulează în browserul utilizatorului: nu există server de randare și nu există costuri de găzduire.
 
+## Limbă
+
+Interfața și textele din video sunt în română sau engleză, după comutatorul RO / EN din antet.
+Limba aleasă se păstrează în browser; `?lang=en` în adresă deschide direct varianta în engleză.
+Traducerile sunt în `src/engine/i18n.ts` (cheia e textul în română).
+
+*In English:* a free, open-source generator of vertical (9:16) real estate videos for TikTok, Reels and Shorts,
+rendered entirely in the browser. Use the RO / EN switch in the header, or open the site with `?lang=en`.
+
 ## Pornire
 
 Ai nevoie de [Node.js](https://nodejs.org) 20 sau mai nou.

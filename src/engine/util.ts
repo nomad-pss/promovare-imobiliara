@@ -1,4 +1,5 @@
 import type { Img } from './types';
+import { getLang } from './i18n';
 
 export const W = 1080;
 export const H = 1920;
@@ -18,7 +19,7 @@ const lum = (hex: string) => {
 /** Culoarea textului care se citește bine pe culoarea de accent. */
 export const onColor = (hex: string) => (lum(hex) > 0.6 ? '#111111' : '#ffffff');
 
-export const fmt = (n: number) => new Intl.NumberFormat('ro-RO').format(Math.round(n));
+export const fmt = (n: number) => new Intl.NumberFormat(getLang() === 'en' ? 'en-US' : 'ro-RO').format(Math.round(n));
 export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 export function roundRect(c: Ctx, x: number, y: number, w: number, h: number, r: number) {

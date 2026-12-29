@@ -1,9 +1,10 @@
 import type { Timeline } from './types';
 import { W, appear, drawText, onColor, roundRect, type Ctx } from './util';
+import { tr } from './i18n';
 
 /** Rolul celui care publică, afișat sub nume. */
 export const roleLabel = (tl: Timeline) =>
-  tl.listing.seller === 'agent' ? 'Agent imobiliar' : tl.listing.seller === 'owner' ? 'Direct de la proprietar' : '';
+  tl.listing.seller === 'agent' ? tr('Agent imobiliar') : tl.listing.seller === 'owner' ? tr('Direct de la proprietar') : '';
 
 /**
  * Cardul final: trei poze, „Programează o vizionare”, telefonul și numele.
@@ -36,7 +37,7 @@ export function drawOutro(c: Ctx, tl: Timeline, lt: number, fill = true, top = 2
   }
   const y0 = top + 40 + tw * 1.25;
   const a1 = appear(lt, 0.35, 0.5), a2 = appear(lt, 0.6, 0.5), a3 = appear(lt, 0.85, 0.5);
-  const h = drawText(c, 'Programează o vizionare', 80, y0, { size: bebas ? 150 : 100, font: hf, weight: hw, color: th.ink, alpha: a1, dy: (1 - a1) * 40, lh: 1.02 });
+  const h = drawText(c, tr('Programează o vizionare'), 80, y0, { size: bebas ? 150 : 100, font: hf, weight: hw, color: th.ink, alpha: a1, dy: (1 - a1) * 40, lh: 1.02 });
   if (d.phone) {
     c.font = '800 76px "Inter", sans-serif';
     const pw = c.measureText(d.phone).width + 90;

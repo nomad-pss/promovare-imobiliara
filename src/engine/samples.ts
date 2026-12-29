@@ -1,5 +1,6 @@
 import type { Photo } from './types';
 import { makeCanvas, roundRect } from './util';
+import { tr } from './i18n';
 
 const PALETTES = [
   ['#e8dfd3', '#b8895a', '#3f5d73', 'Living'],
@@ -84,7 +85,7 @@ function sampleRoom(k: number): HTMLCanvasElement {
   g.fillStyle = 'rgba(0,0,0,.45)';
   g.font = '600 34px Inter, sans-serif';
   g.textAlign = 'right';
-  g.fillText(`imagine exemplu · ${label}`, 1170, 1570);
+  g.fillText(tr('imagine exemplu · {x}', { x: tr(label) }), 1170, 1570);
   return c;
 }
 

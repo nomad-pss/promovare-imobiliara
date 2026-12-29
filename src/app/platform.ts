@@ -6,6 +6,8 @@
  *   `VITE_AI_ENDPOINT` (o funcție serverless care primește `{ prompt }` și întoarce `{ text }`).
  */
 
+import { tr } from '../engine/i18n';
+
 type Use = (name: string) => Promise<unknown>;
 const claudeUse: Use | undefined = (window as unknown as { claude?: { use?: Use } }).claude?.use;
 
@@ -52,7 +54,7 @@ export async function askJSON<T>(prompt: string): Promise<T> {
     if (!r.ok) throw new Error(`AI: ${r.status}`);
     text = ((await r.json()) as { text: string }).text;
   } else {
-    throw new Error('AI nu e configurat.');
+    throw new Error(tr('AI nu e configurat.'));
   }
   const m = text.match(/\{[\s\S]*\}/);
   return JSON.parse(m ? m[0] : text) as T;
@@ -67,8 +69,8 @@ export async function saveFile(blob: Blob, filename: string): Promise<'saved' | 
     } catch (e) {
       const code = (e as { code?: string })?.code;
       if (code === 'declined') return 'declined';
-      if (code === 'rate_limited') throw new Error('Încearcă din nou peste câteva secunde.');
-      throw new Error('Nu s-a putut salva aici. Deschide pagina pe calculator, în browser.');
+      if (code === 'rate_limited') throw new Error(tr('Încearcă din nou peste câteva secunde.'));
+      throw new Error(tr('Nu s-a putut salva aici. Deschide pagina pe calculator, în browser.'));
     }
   }
   const url = URL.createObjectURL(blob);

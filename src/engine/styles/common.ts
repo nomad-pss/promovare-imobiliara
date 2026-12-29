@@ -1,5 +1,6 @@
 import type { Scene, SceneType, Timeline, Transition } from '../types';
 import type { Ctx } from '../util';
+import { tr } from '../i18n';
 
 export type SceneFn = (c: Ctx, tl: Timeline, s: Scene, lt: number) => void;
 
@@ -16,15 +17,15 @@ export interface StyleDef {
 }
 
 export const pad2 = (n: number) => String(n).padStart(2, '0');
-export const dealLabel = (tl: Timeline) => (tl.listing.rent ? 'De închiriat' : 'De vânzare');
+export const dealLabel = (tl: Timeline) => tr(tl.listing.rent ? 'De închiriat' : 'De vânzare');
 export const location = (tl: Timeline) => [tl.listing.zone, tl.listing.city].filter(Boolean).join(', ');
 export const num = (s: string) => parseFloat(String(s).replace(',', '.')) || 0;
 
 /** Cifra mare din scena „pe scurt”: suprafața, altfel numărul de camere. */
 export function headline(tl: Timeline) {
   const d = tl.listing;
-  if (num(d.area)) return { value: num(d.area), unit: ' m²', label: 'suprafață utilă' };
-  if (num(d.rooms)) return { value: num(d.rooms), unit: '', label: 'camere' };
+  if (num(d.area)) return { value: num(d.area), unit: ' m²', label: tr('suprafață utilă') };
+  if (num(d.rooms)) return { value: num(d.rooms), unit: '', label: tr('camere') };
   return null;
 }
 
@@ -33,9 +34,9 @@ export function facts(tl: Timeline, max = 6) {
   const d = tl.listing;
   const big = headline(tl);
   return [
-    d.rooms && big?.label !== 'camere' && `${d.rooms} camere`,
-    d.floor && `Etaj ${d.floor}`,
-    d.year && `Construit în ${d.year}`,
+    d.rooms && !(big && big.unit === '') && tr('{n} camere', { n: d.rooms }),
+    d.floor && tr('Etaj {n}', { n: d.floor }),
+    d.year && tr('Construit în {n}', { n: d.year }),
     ...d.feat,
   ]
     .filter(Boolean)

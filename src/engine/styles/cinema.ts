@@ -4,6 +4,7 @@ import { bigPin, chip, countUp, coverRect, eio, eo, eob, fitSize, kinetic, lerp,
 import type { Transition } from '../types';
 import { H, W, drawText, fmt, type Ctx } from '../util';
 import { dealLabel, facts, headline, location, pad2, perSqm, type StyleDef } from './common';
+import { tr } from '../i18n';
 
 const PHOTO_FX: Transition[] = ['drop', 'blade', 'iris', 'blinds', 'slit', 'flip'];
 
@@ -26,7 +27,7 @@ export const cinema: StyleDef = {
       const u = lt / s.dur;
       coverRect(c, s.photo!.img, 0, 0, W, H, lerp(0.35, 0.6, u), lerp(1.04, 1.14, eo(u)));
       scrim(c, th.bg, 0, 1000);
-      const who = d.seller === 'owner' ? ' · direct de la proprietar' : '';
+      const who = d.seller === 'owner' ? tr(' · direct de la proprietar') : '';
       kicker(c, dealLabel(tl) + who, 70, 290, th.acc, eo(seg(lt, 0, 0.4)));
       const h = kinetic(c, d.hook, 70, 345, { size: 104, font: th.head, weight: th.headWeight, color: th.ink, t: lt, t0: 0.15, maxW: 940, lh: 1.02 });
       const loc = location(tl);
@@ -52,11 +53,11 @@ export const cinema: StyleDef = {
           c.save();
           c.translate(px + 110, py - 200);
           c.scale(here, here);
-          drawText(c, 'Aici.', 0, 0, { size: 110, font: th.head, weight: th.headWeight, color: '#ffffff', shadow: true, alpha: Math.min(1, here) });
+          drawText(c, tr('Aici.'), 0, 0, { size: 110, font: th.head, weight: th.headWeight, color: '#ffffff', shadow: true, alpha: Math.min(1, here) });
           c.restore();
         }
       }
-      if (d.price) chip(c, `${fmt(d.price)} ${d.cur}${d.rent ? '/lună' : ''}`, 70, 1440, { size: 44, bg: th.bg, fg: th.ink, alpha: eo(seg(lt, 1.4, 1.8)) });
+      if (d.price) chip(c, `${fmt(d.price)} ${d.cur}${d.rent ? tr('/lună') : ''}`, 70, 1440, { size: 44, bg: th.bg, fg: th.ink, alpha: eo(seg(lt, 1.4, 1.8)) });
     },
 
     photo(c, tl, s, lt) {
@@ -82,7 +83,7 @@ export const cinema: StyleDef = {
       c.scale(breathe, breathe);
       photoCard(c, img, -500, -385, 1000, 770, 28, lerp(0.15, 0.85, eio(u)), lerp(1, 1.06, u));
       c.restore();
-      if (d.price) chip(c, `${fmt(d.price)} ${d.cur}${d.rent ? '/lună' : ''}`, 80, 1350, { size: 40, bg: withAlpha(th.ink, 0.85), fg: '#ffffff', alpha: eo(seg(lt, 0.35, 0.7)) });
+      if (d.price) chip(c, `${fmt(d.price)} ${d.cur}${d.rent ? tr('/lună') : ''}`, 80, 1350, { size: 40, bg: withAlpha(th.ink, 0.85), fg: '#ffffff', alpha: eo(seg(lt, 0.35, 0.7)) });
     },
 
     stats(c, tl, _s, lt) {
@@ -93,7 +94,7 @@ export const cinema: StyleDef = {
       c.globalAlpha = 0.16;
       c.drawImage(tl.blurFirst, 0, 0, W, H);
       c.restore();
-      kicker(c, 'Pe scurt', 70, 300, th.acc, eo(seg(lt, 0, 0.3)));
+      kicker(c, tr('Pe scurt'), 70, 300, th.acc, eo(seg(lt, 0, 0.3)));
       let y = 350;
       const big = headline(tl);
       if (big) {
@@ -128,7 +129,7 @@ export const cinema: StyleDef = {
       c.fillRect(0, 0, W, 1000);
       const dp = eob(seg(lt, 0, 0.6), 1.8);
       bigPin(c, 118, lerp(170, 456, dp), 0.62, th.acc, th.bg, Math.min(1, dp * 3));
-      kicker(c, d.rent ? 'Chirie lunară' : 'Preț', 70, 490, th.acc, eo(seg(lt, 0.05, 0.4)));
+      kicker(c, tr(d.rent ? 'Chirie lunară' : 'Preț'), 70, 490, th.acc, eo(seg(lt, 0.05, 0.4)));
       const p = eob(seg(lt, 0, 0.7), 1.5);
       const txt = `${fmt(countUp(d.price, lt, 0.1, 1.1))} ${d.cur}`;
       const size = fitSize(c, `${fmt(d.price)} ${d.cur}`, th.head, th.headWeight, 190, 940);

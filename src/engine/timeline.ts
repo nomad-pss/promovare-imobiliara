@@ -1,20 +1,21 @@
 import type { Listing, Photo, Scene, Theme, Timeline } from './types';
 import { blurOf } from './util';
+import { tr } from './i18n';
 
 /** Textele automate pentru pozele fără text propriu: camere, suprafață, etaj, an, apoi dotările. */
 function autoCaptions(d: Listing): string[] {
   return [
-    d.rooms && `${d.rooms} camere`,
-    d.area && `${d.area} m² utili`,
-    d.floor && `Etaj ${d.floor}`,
-    d.year && `Construit în ${d.year}`,
+    d.rooms && tr('{n} camere', { n: d.rooms }),
+    d.area && tr('{n} m² utili', { n: d.area }),
+    d.floor && tr('Etaj {n}', { n: d.floor }),
+    d.year && tr('Construit în {n}', { n: d.year }),
     ...d.feat,
   ].filter(Boolean) as string[];
 }
 
 /** Construiește succesiunea de scene: intro → poze → cifre-cheie → preț → final. */
 export function buildTimeline(listing: Listing, theme: Theme, photos: Photo[]): Timeline {
-  if (!photos.length) throw new Error('Este nevoie de cel puțin o poză.');
+  if (!photos.length) throw new Error(tr('Este nevoie de cel puțin o poză.'));
   const auto = autoCaptions(listing);
   const scenes: Scene[] = [];
   let t = 0;

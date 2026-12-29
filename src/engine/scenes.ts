@@ -6,6 +6,7 @@ import {
   H, W, appear, drawCover, drawPill, drawPin, drawText, ease, fmt, makeCanvas, measureText, roundRect, shade, tint,
   type Ctx,
 } from './util';
+import { tr } from './i18n';
 
 /** Scenele clasice, la timpul local `lt` (secunde de la începutul scenei). */
 function classicScene(c: Ctx, tl: Timeline, s: Scene, lt: number) {
@@ -23,7 +24,7 @@ function classicScene(c: Ctx, tl: Timeline, s: Scene, lt: number) {
       tint(c, '#000', 0.28);
       shade(c, 0.3, 0.85);
       const a1 = appear(lt, 0.15, 0.5), a2 = appear(lt, 0.4, 0.6), a3 = appear(lt, 0.7, 0.6);
-      drawPill(c, d.rent ? 'DE ÎNCHIRIAT' : 'DE VÂNZARE', 80, 980 - (1 - a1) * 40, { size: 46, bg: th.acc, padX: 32, h: 84, alpha: a1 });
+      drawPill(c, tr(d.rent ? 'DE ÎNCHIRIAT' : 'DE VÂNZARE'), 80, 980 - (1 - a1) * 40, { size: 46, bg: th.acc, padX: 32, h: 84, alpha: a1 });
       const h = drawText(c, d.hook, 80, 1110, { size: bebas ? 170 : 118, font: hf, weight: hw, alpha: a2, dy: (1 - a2) * 60, shadow: true, lh: 1.02 });
       const loc = [d.zone, d.city].filter(Boolean).join(', ');
       if (loc) {
@@ -34,7 +35,7 @@ function classicScene(c: Ctx, tl: Timeline, s: Scene, lt: number) {
     }
     case 'photo': {
       drawCover(c, s.photo!.img, lt / s.dur, s.i ?? 0, th.kb);
-      if (d.price) drawPill(c, `${fmt(d.price)} ${d.cur}${d.rent ? '/lună' : ''}`, 80, 190, { size: 44, bg: th.acc, padX: 28, h: 78, alpha: 0.94 });
+      if (d.price) drawPill(c, `${fmt(d.price)} ${d.cur}${d.rent ? tr('/lună') : ''}`, 80, 190, { size: 44, bg: th.acc, padX: 28, h: 78, alpha: 0.94 });
       if (s.cap) {
         const a = appear(lt, 0.2, 0.45);
         const o = { size: bebas ? 128 : 86, font: hf, weight: hw, lh: 1.05, maxW: W - 320 };
@@ -63,8 +64,8 @@ function classicScene(c: Ctx, tl: Timeline, s: Scene, lt: number) {
     case 'stats': {
       c.drawImage(tl.blurFirst, 0, 0, W, H);
       tint(c, th.bg, 0.82);
-      drawText(c, 'Pe scurt', 80, 300, { size: bebas ? 130 : 90, font: hf, weight: hw, color: th.ink, alpha: appear(lt, 0.05, 0.5) });
-      const items = ([[d.area, 'm² utili'], [d.rooms, 'camere'], [d.floor, 'etaj'], [d.year, 'an construcție']] as const)
+      drawText(c, tr('Pe scurt'), 80, 300, { size: bebas ? 130 : 90, font: hf, weight: hw, color: th.ink, alpha: appear(lt, 0.05, 0.5) });
+      const items = ([[d.area, tr('m² utili')], [d.rooms, tr('camere')], [d.floor, tr('etaj')], [d.year, tr('an construcție')]] as const)
         .filter((x) => x[0])
         .slice(0, 4);
       const cw = (W - 160 - 30) / 2;
@@ -99,7 +100,7 @@ function classicScene(c: Ctx, tl: Timeline, s: Scene, lt: number) {
       c.drawImage(tl.blurLast, 0, 0, W, H);
       tint(c, th.bg, 0.8);
       const a = appear(lt, 0, 0.4);
-      drawText(c, d.rent ? 'Chirie lunară' : 'Preț', 80, 640, { size: 60, weight: 600, color: th.ink, alpha: a });
+      drawText(c, tr(d.rent ? 'Chirie lunară' : 'Preț'), 80, 640, { size: 60, weight: 600, color: th.ink, alpha: a });
       const v = d.price * ease(lt / 1.2);
       const h = drawText(c, `${fmt(v)} ${d.cur}`, 80, 740, { size: bebas ? 260 : 170, font: hf, weight: hw, color: th.acc, alpha: a, maxW: W - 160, lh: 1 });
       const area = parseFloat(String(d.area).replace(',', '.'));

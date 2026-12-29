@@ -14,6 +14,11 @@ header .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 28p
 header h1{font-size:clamp(30px,4.4vw,48px);max-width:16ch}
 header h1 span{color:var(--y)}
 header p{margin:0;max-width:52ch;color:#cfe3d9}
+header .in{position:relative}
+.lang{position:absolute;top:-14px;right:0;display:flex;border:1px solid rgba(255,255,255,.35);border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;color:#cfe3d9;font-weight:600;font-size:13px;padding:5px 12px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--y);color:#14201b}
+@media(max-width:600px){.lang{position:static;order:-1;margin-left:auto}}
 
 /* structură */
 main{max-width:1240px;margin:24px auto 60px;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start}

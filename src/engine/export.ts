@@ -6,6 +6,7 @@ import {
 import { FrameRenderer } from './scenes';
 import type { Timeline } from './types';
 import { FPS, H, W, makeCanvas } from './util';
+import { tr } from './i18n';
 
 export interface ExportResult {
   blob: Blob;
@@ -101,7 +102,7 @@ const RECORDER_TYPES = [
 
 /** Rezervă pentru browserele fără WebCodecs: înregistrează canvas-ul în timp real cu MediaRecorder. */
 async function exportRealtime(tl: Timeline, sound: AudioBuffer | null, onProgress: Progress): Promise<ExportResult> {
-  if (typeof MediaRecorder === 'undefined') throw new Error('Browserul nu poate genera video. Încearcă Chrome, Edge sau Safari recent.');
+  if (typeof MediaRecorder === 'undefined') throw new Error(tr('Browserul nu poate genera video. Încearcă Chrome, Edge sau Safari recent.'));
   const canvas = makeCanvas(W, H);
   const ctx = canvas.getContext('2d')!;
   const renderer = new FrameRenderer();

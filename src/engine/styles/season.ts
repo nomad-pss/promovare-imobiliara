@@ -6,6 +6,7 @@ import { drawOutro } from '../outro';
 import type { Scene, SceneType, Theme, Timeline, Transition } from '../types';
 import { H, W, drawText, fmt, roundRect, type Ctx } from '../util';
 import { dealLabel, facts, headline, location, pad2, perSqm, type StyleDef } from './common';
+import { tr } from '../i18n';
 
 export type Backdrop = 'intro' | 'stats' | 'price' | 'outro';
 
@@ -38,7 +39,7 @@ function priceChip(c: Ctx, tl: Timeline, x: number, y: number, alpha: number) {
   const th = tl.theme, d = tl.listing;
   if (!d.price) return;
   c.font = '800 40px "Inter", sans-serif';
-  const label = `${fmt(d.price)} ${d.cur}${d.rent ? '/lună' : ''}`;
+  const label = `${fmt(d.price)} ${d.cur}${d.rent ? tr('/lună') : ''}`;
   const w = c.measureText(label).width + 56;
   c.save();
   c.globalAlpha = alpha;
@@ -88,7 +89,7 @@ export function seasonStyle(cfg: SeasonCfg): StyleDef {
         const t = s.start + lt;
         cfg.backdrop(c, th, t, lt, 'intro');
         cfg.hero(c, tl, s, lt, t);
-        const who = d.seller === 'owner' ? ' · direct de la proprietar' : '';
+        const who = d.seller === 'owner' ? tr(' · direct de la proprietar') : '';
         drawText(c, (dealLabel(tl) + who).toUpperCase(), 70, 1010, { size: 32, weight: 800, color: second(th), alpha: eo(seg(lt, 0, 0.4)), shadow: true });
         const h = kinetic(c, d.hook, 70, 1060, { size: 100, font: th.head, weight: th.headWeight, color: th.ink, t: lt, t0: 0.25, maxW: 940, lh: 1.04, from: 'up', shadow: true });
         const loc = location(tl);
@@ -178,7 +179,7 @@ export function seasonStyle(cfg: SeasonCfg): StyleDef {
         const th = tl.theme;
         const t = s.start + lt;
         cfg.backdrop(c, th, t, lt, 'stats');
-        drawText(c, 'PE SCURT', 70, 300, { size: 32, weight: 800, color: second(th), alpha: eo(seg(lt, 0, 0.3)), shadow: true });
+        drawText(c, tr('PE SCURT'), 70, 300, { size: 32, weight: 800, color: second(th), alpha: eo(seg(lt, 0, 0.3)), shadow: true });
         let y = 350;
         const big = headline(tl);
         if (big) {
@@ -214,7 +215,7 @@ export function seasonStyle(cfg: SeasonCfg): StyleDef {
         const th = tl.theme, d = tl.listing;
         const t = s.start + lt;
         cfg.backdrop(c, th, t, lt, 'price');
-        const label = d.rent ? 'Chirie lunară' : 'Preț';
+        const label = tr(d.rent ? 'Chirie lunară' : 'Preț');
         const final = `${fmt(d.price)} ${d.cur}`;
         const txt = `${fmt(countUp(d.price, lt, 0.2, 1.2))} ${d.cur}`;
         const sqm = perSqm(tl);
@@ -308,7 +309,7 @@ export function seasonStyle(cfg: SeasonCfg): StyleDef {
         c.fillStyle = withAlpha(th.bg, 0.35);
         c.fillRect(0, 0, W, H);
         drawOutro(c, tl, lt, false, 300);
-        drawText(c, cfg.greeting, W / 2, 1440, { size: fitSize(c, cfg.greeting, th.head, th.headWeight, 72, 940), font: th.head, weight: th.headWeight, color: th.acc, align: 'center', maxW: 2000, alpha: eo(seg(lt, 1.1, 1.6)), shadow: true });
+        drawText(c, tr(cfg.greeting), W / 2, 1440, { size: fitSize(c, tr(cfg.greeting), th.head, th.headWeight, 72, 940), font: th.head, weight: th.headWeight, color: th.acc, align: 'center', maxW: 2000, alpha: eo(seg(lt, 1.1, 1.6)), shadow: true });
       },
     },
   };

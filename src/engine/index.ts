@@ -1,4 +1,5 @@
 export * from './types';
+export { tr, getLang, setLang, type Lang } from './i18n';
 export { THEMES, HEAD_FONTS, loadThemeFonts } from './themes';
 export { buildTimeline } from './timeline';
 export { FrameRenderer } from './scenes';

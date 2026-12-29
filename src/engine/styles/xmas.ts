@@ -5,6 +5,7 @@ import { drawOutro } from '../outro';
 import type { Theme } from '../types';
 import { H, W, drawText, fmt, roundRect, type Ctx } from '../util';
 import { dealLabel, facts, headline, location, pad2, perSqm, type StyleDef } from './common';
+import { tr } from '../i18n';
 
 const gold = (th: Theme) => th.acc2 ?? '#E8B04A';
 const NIGHT = '#0A1A28';
@@ -307,7 +308,7 @@ export const xmas: StyleDef = {
       c.restore();
       if (d.price) {
         c.font = '800 40px "Inter", sans-serif';
-        const label = `${fmt(d.price)} ${d.cur}${d.rent ? '/lună' : ''}`;
+        const label = `${fmt(d.price)} ${d.cur}${d.rent ? tr('/lună') : ''}`;
         const w = c.measureText(label).width + 56;
         c.save();
         c.globalAlpha = eo(seg(lt, 0.4, 0.8));
@@ -326,7 +327,7 @@ export const xmas: StyleDef = {
       const th = tl.theme;
       sky(c);
       moon(c, 880, 380, 90);
-      drawText(c, 'PE SCURT', 70, 300, { size: 32, weight: 800, color: gold(th), alpha: eo(seg(lt, 0, 0.3)) });
+      drawText(c, tr('PE SCURT'), 70, 300, { size: 32, weight: 800, color: gold(th), alpha: eo(seg(lt, 0, 0.3)) });
       let y = 350;
       const big = headline(tl);
       if (big) {
@@ -383,7 +384,7 @@ export const xmas: StyleDef = {
       c.beginPath();
       c.arc(0, 40, 16, 0, Math.PI * 2);
       c.fill();
-      drawText(c, d.rent ? 'Chirie lunară' : 'Preț', 0, 110, { size: 44, font: th.head, weight: th.headWeight, color: th.acc, align: 'center', maxW: 2000 });
+      drawText(c, tr(d.rent ? 'Chirie lunară' : 'Preț'), 0, 110, { size: 44, font: th.head, weight: th.headWeight, color: th.acc, align: 'center', maxW: 2000 });
       const txt = `${fmt(countUp(d.price, lt, 0.2, 1.2))} ${d.cur}`;
       drawText(c, txt, 0, 180, { size: fitSize(c, `${fmt(d.price)} ${d.cur}`, th.head, th.headWeight, 130, tw - 80), font: th.head, weight: th.headWeight, color: th.bg, align: 'center', maxW: 2000, lh: 1 });
       const sqm = perSqm(tl);
@@ -395,7 +396,7 @@ export const xmas: StyleDef = {
       const th = tl.theme;
       sky(c);
       drawOutro(c, tl, lt, false, 300);
-      drawText(c, 'Sărbători fericite!', W / 2, 1420, { size: 66, font: th.head, weight: th.headWeight, color: gold(th), align: 'center', maxW: 2000, alpha: eo(seg(lt, 1.1, 1.6)), shadow: true });
+      drawText(c, tr('Sărbători fericite!'), W / 2, 1420, { size: 66, font: th.head, weight: th.headWeight, color: gold(th), align: 'center', maxW: 2000, alpha: eo(seg(lt, 1.1, 1.6)), shadow: true });
     },
   },
 };

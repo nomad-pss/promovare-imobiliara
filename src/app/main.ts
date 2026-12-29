@@ -1,10 +1,12 @@
 import './style.css';
 import {
   FrameRenderer, HEAD_FONTS, THEMES, buildTimeline, decodeAudioFile, exportVideo, loadThemeFonts, mmss, renderAudio, samplePhotos,
-  type ExportResult, type Listing, type Seller, type Photo, type Theme, type Timeline, type Transition,
+  getLang, tr,
+  type ExportResult, type Lang, type Listing, type Seller, type Photo, type Theme, type Timeline, type Transition,
 } from '../engine';
 import { aiAvailable, askJSON, ready, saveFile } from './platform';
 import { guessTheme } from './describe';
+import { initLang } from './lang';
 
 const MAX_PHOTOS = 20;
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
@@ -27,11 +29,17 @@ let music: AudioBuffer | null = null;
 let result: ExportResult | null = null;
 
 /* ---------- date din formular ---------- */
+/** Titlul automat, când câmpul „Titlu scurt” e gol: „Apartament 3 camere” / „3-room apartment”. */
+function autoHook(type: string, rooms: string) {
+  if (!rooms || /Garsonier|Teren|Studio|Land/i.test(type)) return type;
+  return getLang() === 'en' ? `${rooms}-room ${type.toLowerCase()}` : `${type} ${rooms} camere`;
+}
+
 function readListing(): Listing {
   const type = val('type');
   const rooms = val('rooms');
   return {
-    rent: val('deal') === 'Închiriere',
+    rent: val('deal') === 'rent',
     type,
     city: val('city'),
     zone: val('zone'),
@@ -46,7 +54,7 @@ function readListing(): Listing {
     seller: val('seller') as Seller,
     agent: val('agent'),
     desc: val('desc'),
-    hook: val('hook') || [type, rooms && !/Garsonier|Teren/.test(type) ? `${rooms} camere` : ''].filter(Boolean).join(' '),
+    hook: val('hook') || autoHook(type, rooms),
   };
 }
 
@@ -190,26 +198,26 @@ async function generate() {
   $('#res').hidden = true;
   const bar = $('#bar i');
   const msg = $('#genMsg');
-  msg.textContent = 'Se generează…';
+  msg.textContent = tr('Se generează…');
   const started = performance.now();
   try {
-    msg.textContent = 'Se pregătește sunetul…';
+    msg.textContent = tr('Se pregătește sunetul…');
     const sound = await getSound();
-    msg.textContent = 'Se generează…';
+    msg.textContent = tr('Se generează…');
     result = await exportVideo(tl, sound, (f) => {
       bar.style.width = `${f * 100}%`;
     });
     const secs = ((performance.now() - started) / 1000).toFixed(1);
     const mb = (result.blob.size / 1048576).toFixed(1);
-    msg.textContent = `Gata în ${secs} s: ${mmss(tl.total)} · ${mb} MB · ${result.ext.toUpperCase()} 1080×1920`;
-    if (result.method === 'realtime') msg.textContent += ' (mod compatibilitate)';
+    msg.textContent = tr('Gata în {s} s: {d} · {mb} MB · {ext} 1080×1920', { s: secs, d: mmss(tl.total), mb, ext: result.ext.toUpperCase() });
+    if (result.method === 'realtime') msg.textContent += tr(' (mod compatibilitate)');
     const out = $<HTMLVideoElement>('#out');
     if (out.src) URL.revokeObjectURL(out.src);
     out.src = URL.createObjectURL(result.blob);
     $('#res').hidden = false;
     $('#dlMsg').textContent = '';
   } catch (e) {
-    msg.textContent = `Nu am putut genera video-ul: ${(e as Error).message}`;
+    msg.textContent = tr('Nu am putut genera video-ul: {x}', { x: (e as Error).message });
   } finally {
     exporting = false;
     ($('#genBtn') as HTMLButtonElement).disabled = false;
@@ -220,8 +228,8 @@ $('#genBtn').onclick = generate;
 $('#dlBtn').onclick = async () => {
   if (!result) return;
   try {
-    const r = await saveFile(result.blob, `video-imobil.${result.ext}`);
-    $('#dlMsg').textContent = r === 'saved' ? 'Salvat.' : 'Descărcare anulată.';
+    const r = await saveFile(result.blob, `${tr('video-imobil')}.${result.ext}`);
+    $('#dlMsg').textContent = r === 'saved' ? tr('Salvat.') : tr('Descărcare anulată.');
   } catch (e) {
     $('#dlMsg').textContent = (e as Error).message;
   }
@@ -231,7 +239,7 @@ $('#dlBtn').onclick = async () => {
 async function addFiles(list: FileList | File[]) {
   const files = [...list].filter((f) => f.type.startsWith('image/')).slice(0, MAX_PHOTOS - photos.length);
   if (!files.length) return;
-  $('#pinfo').textContent = 'Se încarcă pozele…';
+  $('#pinfo').textContent = tr('Se încarcă pozele…');
   for (const f of files) {
     try {
       let img = await createImageBitmap(f);
@@ -254,13 +262,13 @@ async function addFiles(list: FileList | File[]) {
 function renderPhotos() {
   $('#plist').innerHTML = photos
     .map(
-      (p, i) => `<li data-i="${i}"><div class="pimg"><img src="${p.url}" alt="Poza ${i + 1}" draggable="false"><span class="grip" title="Trage pentru a muta" aria-hidden="true">⠿</span><span class="pn">${i + 1}</span></div><input class="cap" data-i="${i}" placeholder="Text pe poză" value="${esc(p.cap)}" aria-label="Text pe poza ${i + 1}"><div class="pb"><button data-a="l" data-i="${i}" aria-label="Mută mai devreme">←</button><button data-a="r" data-i="${i}" aria-label="Mută mai târziu">→</button><button data-a="x" data-i="${i}" aria-label="Șterge poza">×</button></div></li>`,
+      (p, i) => `<li data-i="${i}"><div class="pimg"><img src="${p.url}" alt="${tr('Poza {n}', { n: i + 1 })}" draggable="false"><span class="grip" title="${tr('Trage pentru a muta')}" aria-hidden="true">⠿</span><span class="pn">${i + 1}</span></div><input class="cap" data-i="${i}" placeholder="${tr('Text pe poză')}" value="${esc(p.cap)}" aria-label="${tr('Text pe poza {n}', { n: i + 1 })}"><div class="pb"><button data-a="l" data-i="${i}" aria-label="${tr('Mută mai devreme')}">←</button><button data-a="r" data-i="${i}" aria-label="${tr('Mută mai târziu')}">→</button><button data-a="x" data-i="${i}" aria-label="${tr('Șterge poza')}">×</button></div></li>`,
     )
     .join('');
   const n = photos.length;
   $('#pinfo').textContent = n
-    ? `${n} ${n === 1 ? 'poză' : 'poze'} · ${n >= MAX_PHOTOS ? `ai atins limita de ${MAX_PHOTOS}` : `poți adăuga până la ${MAX_PHOTOS}`}. Pozele fără text primesc automat camerele, suprafața și dotările.`
-    : 'Până încarci pozele tale, previzualizarea folosește 4 imagini de exemplu.';
+    ? `${n} ${tr(n === 1 ? 'poză' : 'poze')} · ${tr(n >= MAX_PHOTOS ? 'ai atins limita de {n}' : 'poți adăuga până la {n}', { n: MAX_PHOTOS })}. ${tr('Pozele fără text primesc automat camerele, suprafața și dotările.')}`
+    : tr('Până încarci pozele tale, previzualizarea folosește 4 imagini de exemplu.');
 }
 
 $('#plist').addEventListener('click', (e) => {
@@ -395,7 +403,7 @@ const swatch = (t: Theme) =>
   `<div class="sw" style="background:${t.bg};color:${t.ink}"><b style="font-family:'${t.head}';font-weight:${t.headWeight}">Aa</b><i style="background:${t.acc}"></i></div>`;
 function renderThemes() {
   $('#themes').innerHTML = Object.entries(THEMES)
-    .map(([k, t]) => `<button class="th" data-k="${k}" aria-pressed="${k === themeKey}">${swatch(t)}<strong>${esc(t.name)}</strong><small>${esc(t.desc)}</small></button>`)
+    .map(([k, t]) => `<button class="th" data-k="${k}" aria-pressed="${k === themeKey}">${swatch(t)}<strong>${esc(tr(t.name))}</strong><small>${esc(tr(t.desc))}</small></button>`)
     .join('');
 }
 $('#themes').onclick = (e) => {
@@ -427,7 +435,7 @@ musInput.onchange = async () => {
   const f = musInput.files?.[0];
   musInput.value = '';
   if (!f) return;
-  $('#musName').textContent = 'Se încarcă…';
+  $('#musName').textContent = tr('Se încarcă…');
   try {
     if (playing) pause();
     music = await decodeAudioFile(f);
@@ -437,7 +445,7 @@ musInput.onchange = async () => {
   } catch {
     music = null;
     musicId++;
-    $('#musName').textContent = 'Fișierul audio nu poate fi citit.';
+    $('#musName').textContent = tr('Fișierul audio nu poate fi citit.');
   }
 };
 $('#musX').onclick = () => {
@@ -456,7 +464,7 @@ $('#aiTxt').onclick = async () => {
   const list = photos.length ? photos : samples;
   const btn = $<HTMLButtonElement>('#aiTxt');
   btn.disabled = true;
-  $('#aiMsg').textContent = 'Se scriu textele…';
+  $('#aiMsg').textContent = tr('Se scriu textele…');
   try {
     const data = {
       tranzactie: d.rent ? 'închiriere' : 'vânzare', tip: d.type, oras: d.city, zona: d.zone, pret: `${d.price} ${d.cur}`,
@@ -465,8 +473,8 @@ $('#aiTxt').onclick = async () => {
     };
     const j = await askJSON<{ hook?: string; captions?: string[]; post?: string }>(
       `Ești copywriter imobiliar pentru TikTok în România. Date despre imobil (JSON): ${JSON.stringify(data)}
-Scrie în română, fără emoji în hook și captions. Răspunde DOAR cu JSON valid de forma:
-{"hook":"titlu de deschidere, max 5 cuvinte, atrăgător","captions":[exact ${list.length} texte scurte, max 5 cuvinte fiecare, câte unul pentru fiecare poză în ordine; nu ghici camera din poză, folosește atuurile din date],"post":"descriere pentru postarea TikTok, 2-3 propoziții, cu un apel la acțiune, apoi 6-8 hashtag-uri relevante în română"}`,
+Scrie în ${getLang() === 'en' ? 'engleză (English, pentru un public internațional; folosește termeni imobiliari uzuali în engleză)' : 'română'}, fără emoji în hook și captions. Răspunde DOAR cu JSON valid de forma:
+{"hook":"titlu de deschidere, max 5 cuvinte, atrăgător","captions":[exact ${list.length} texte scurte, max 5 cuvinte fiecare, câte unul pentru fiecare poză în ordine; nu ghici camera din poză, folosește atuurile din date],"post":"descriere pentru postarea TikTok, 2-3 propoziții, cu un apel la acțiune, apoi 6-8 hashtag-uri relevante în ${getLang() === 'en' ? 'engleză' : 'română'}"}`,
     );
     if (j.hook) $<HTMLInputElement>('#hook').value = j.hook;
     (j.captions ?? []).forEach((c, i) => {
@@ -477,12 +485,12 @@ Scrie în română, fără emoji în hook și captions. Răspunde DOAR cu JSON v
       $<HTMLTextAreaElement>('#post').value = j.post;
       $('#postBox').hidden = false;
     }
-    $('#aiMsg').textContent = 'Gata. Poți edita orice text.';
+    $('#aiMsg').textContent = tr('Gata. Poți edita orice text.');
     refresh();
   } catch (e) {
     const code = (e as { code?: string })?.code;
     $('#aiMsg').textContent =
-      code === 'rate_limited' ? 'Prea multe cereri, încearcă peste un minut.' : code === 'not_granted' ? 'AI nu e disponibil aici.' : 'Nu am putut genera textele. Încearcă din nou.';
+      tr(code === 'rate_limited' ? 'Prea multe cereri, încearcă peste un minut.' : code === 'not_granted' ? 'AI nu e disponibil aici.' : 'Nu am putut genera textele. Încearcă din nou.');
   }
   btn.disabled = false;
 };
@@ -512,24 +520,27 @@ function applyCustom(v: { bg?: string; ink?: string; acc?: string; head?: string
 $('#aiTheme').onclick = async () => {
   const q = val('cdesc');
   if (!q) {
-    $('#aiThemeMsg').textContent = 'Scrie întâi o descriere.';
+    $('#aiThemeMsg').textContent = tr('Scrie întâi o descriere.');
     return;
   }
   // fără AI: cuvinte-cheie din descriere
   if (!aiAvailable()) {
     const g = guessTheme(q);
     applyCustom(g);
-    const full = g.style && STYLE_NAMES[g.style];
+    const full = g.style && tr(STYLE_NAMES[g.style]);
     $('#aiThemeMsg').textContent = full
-      ? `Am aplicat tema animată ${full}, cu decorul, tranzițiile și sunetele ei${g.found.length > 1 ? ` (plus: ${g.found.slice(1).join(', ')})` : ''}. Poți schimba culorile mai jos; dacă alegi altă tranziție, decorul se oprește.`
+      ? tr('Am aplicat tema animată {name}, cu decorul, tranzițiile și sunetele ei{plus}. Poți schimba culorile mai jos; dacă alegi altă tranziție, decorul se oprește.', {
+          name: full,
+          plus: g.found.length > 1 ? tr(' (plus: {x})', { x: g.found.slice(1).join(', ') }) : '',
+        })
       : g.guessed
-      ? `N-am recunoscut cuvintele, așa că am ales o atmosferă: ${g.found[0]}. Încearcă și Halloween, Crăciun, vară, retro, neon, elegant, romantic, înfricoșător sau culori.`
-      : `Am aplicat: ${g.found.join(', ')}. O poți ajusta mai jos.`;
+      ? tr('N-am recunoscut cuvintele, așa că am ales o atmosferă: {x}. Încearcă și Halloween, Crăciun, vară, retro, neon, elegant, romantic, înfricoșător sau culori.', { x: g.found[0] })
+      : tr('Am aplicat: {x}. O poți ajusta mai jos.', { x: g.found.join(', ') });
     return;
   }
   const btn = $<HTMLButtonElement>('#aiTheme');
   btn.disabled = true;
-  $('#aiThemeMsg').textContent = 'Se creează tema…';
+  $('#aiThemeMsg').textContent = tr('Se creează tema…');
   try {
     const fonts = Object.keys(HEAD_FONTS).join(', ');
     const transitions = [...$<HTMLSelectElement>('#cTrans').options].map((o) => o.value);
@@ -537,11 +548,11 @@ $('#aiTheme').onclick = async () => {
       `Ești designer de video pentru TikTok imobiliar. Din descrierea utilizatorului: "${q}", alege parametrii unei teme. Răspunde DOAR cu JSON valid: {"bg":"#rrggbb culoare de fundal","ink":"#rrggbb text, contrast puternic cu bg","acc":"#rrggbb accent, distinct de bg","head":"unul din: ${fonts}","trans":"unul din: ${transitions.join(', ')} (drop = cădere, blade = lamă pe diagonală, blinds = jaluzele, flip = plăci care se întorc, slit = fantă de lumină, warp = hiperspațiu, splat = bulgăre de zăpadă, bats = lilieci, burst = artificii, heart = inimă, leaves = frunze, petals = petale, wave = val, tear = hârtie ruptă, crack = ou crăpat)","pace":"unul din: 1.7, 2.5, 3.2 (rapid, normal, lent)","card":true sau false}`,
     );
     applyCustom({ ...j, card: !!j.card } as Parameters<typeof applyCustom>[0]);
-    $('#aiThemeMsg').textContent = 'Tema e gata, o poți ajusta mai jos.';
+    $('#aiThemeMsg').textContent = tr('Tema e gata, o poți ajusta mai jos.');
   } catch {
     const g = guessTheme(q);
     applyCustom(g);
-    $('#aiThemeMsg').textContent = `AI-ul nu a răspuns; am aplicat după cuvinte-cheie: ${g.found.join(', ')}.`;
+    $('#aiThemeMsg').textContent = tr('AI-ul nu a răspuns; am aplicat după cuvinte-cheie: {x}.', { x: g.found.join(', ') });
   }
   btn.disabled = false;
 };
@@ -549,10 +560,10 @@ $('#aiTheme').onclick = async () => {
 $('#copyPost').onclick = async () => {
   try {
     await navigator.clipboard.writeText(val('post'));
-    $('#copyMsg').textContent = 'Copiat.';
+    $('#copyMsg').textContent = tr('Copiat.');
   } catch {
     $<HTMLTextAreaElement>('#post').select();
-    $('#copyMsg').textContent = 'Selectat, apasă Ctrl+C.';
+    $('#copyMsg').textContent = tr('Selectat, apasă Ctrl+C.');
   }
 };
 
@@ -565,13 +576,40 @@ const SELLER_LABEL: Record<Seller, [string, string]> = {
 };
 function syncSeller() {
   const [label, ph] = SELLER_LABEL[val('seller') as Seller];
-  $('#agentLbl').textContent = label;
-  $<HTMLInputElement>('#agent').placeholder = ph;
+  $('#agentLbl').textContent = tr(label);
+  $<HTMLInputElement>('#agent').placeholder = tr(ph);
 }
 $('#seller').addEventListener('change', syncSeller);
 syncSeller();
 
+/* ---------- limbă ---------- */
+// Datele de exemplu din formular, în ambele limbi: la schimbarea limbii se traduc doar dacă n-au fost modificate.
+const SAMPLE_TEXT: Record<string, Record<Lang, string>> = {
+  hook: { ro: 'Apartament nou, 3 camere', en: 'New 3-room apartment' },
+  feat: { ro: 'Parcare subterană, Balcon 9 m², Centrală proprie, Lângă parc', en: 'Underground parking, 9 m² balcony, Own central heating, Next to a park' },
+  desc: {
+    ro: 'Apartament luminos, decomandat, mobilat modern, cu vedere spre parc. Bloc nou cu lift, la 5 minute de Iulius Mall.',
+    en: 'Bright apartment with separate rooms, modern furniture and a view of the park. New building with an elevator, 5 minutes from Iulius Mall.',
+  },
+};
+
+function onLangChange(prev: Lang) {
+  const now = getLang();
+  for (const [id, v] of Object.entries(SAMPLE_TEXT)) {
+    const el = $<HTMLInputElement>('#' + id);
+    if (el.value === v[prev]) el.value = v[now];
+  }
+  for (const id of ['aiMsg', 'aiThemeMsg', 'copyMsg', 'dlMsg', 'genMsg']) $('#' + id).textContent = '';
+  $('#aiTheme').textContent = tr(aiAvailable() ? 'Creează tema cu AI' : 'Aplică descrierea');
+  syncSeller();
+  renderThemes();
+  renderPhotos();
+  if (playing) pause();
+  refresh();
+}
+
 /* ---------- pornire ---------- */
+initLang(onLangChange);
 $('#details').addEventListener('input', refresh);
 renderThemes();
 renderPhotos();
@@ -583,6 +621,6 @@ void document.fonts.ready.then(() => !playing && drawAt(cur || 1.4));
 void ready.then(() => {
   if (aiAvailable()) {
     $('#aiBox').hidden = false;
-    $('#aiTheme').textContent = 'Creează tema cu AI';
+    $('#aiTheme').textContent = tr('Creează tema cu AI');
   }
 });

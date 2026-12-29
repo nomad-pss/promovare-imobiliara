@@ -4,6 +4,7 @@ import { drawOutro } from '../outro';
 import type { Theme } from '../types';
 import { H, W, drawText, fmt, measureText, type Ctx } from '../util';
 import { dealLabel, facts, headline, location, pad2, perSqm, type StyleDef } from './common';
+import { tr } from '../i18n';
 
 const MONO = 'JetBrains Mono';
 const teal = (th: Theme) => th.acc2 ?? '#4FB3A9';
@@ -143,7 +144,7 @@ export const space: StyleDef = {
       const lock = eio(seg(lt, 0.2, 1.6));
       const locked = lt > 1.6;
       reticle(c, 540, 1200, lerp(620, 150, lock), lt * 0.7, locked ? th.acc : teal(th), eo(seg(lt, 0, 0.4)));
-      if (locked) typed(c, 'ȚINTĂ BLOCATĂ', 390, 1390, { size: 30, font: MONO, weight: 700, color: th.acc, t: lt, t0: 1.6, cps: 30 });
+      if (locked) typed(c, tr('ȚINTĂ BLOCATĂ'), 390, 1390, { size: 30, font: MONO, weight: 700, color: th.acc, t: lt, t0: 1.6, cps: 30 });
       typed(c, `> ${dealLabel(tl).toUpperCase()}`, 70, 290, { size: 32, font: MONO, weight: 700, color: teal(th), t: lt, t0: 0, cps: 40, cursor: lt < 0.9 });
       const h = kinetic(c, d.hook, 70, 350, { size: 82, font: th.head, weight: th.headWeight, color: th.ink, t: lt, t0: 0.25, maxW: 940, lh: 1.08, from: 'up' });
       const loc = location(tl);
@@ -174,7 +175,7 @@ export const space: StyleDef = {
         c.fill();
       }
       mono(c, 'REC', W - 90, 250, { size: 28, color: '#ffffff', align: 'right' });
-      if (d.price) mono(c, `${fmt(d.price)} ${d.cur}${d.rent ? '/LUNĂ' : ''}`, W - 90, 296, { size: 28, color: th.acc, align: 'right' });
+      if (d.price) mono(c, `${fmt(d.price)} ${d.cur}${d.rent ? tr('/LUNĂ') : ''}`, W - 90, 296, { size: 28, color: th.acc, align: 'right' });
       if (s.cap) {
         const o = { size: 70, font: th.head, weight: th.headWeight, maxW: 920, lh: 1.08 };
         const m = measureText(c, s.cap, o);
@@ -191,7 +192,7 @@ export const space: StyleDef = {
       const th = tl.theme;
       stars(c, th, s.start + lt);
       hud(c, 50, 220, W - 100, 1290, 60, teal(th), eo(seg(lt, 0, 0.4)));
-      typed(c, '> DATE TEHNICE', 90, 290, { size: 34, font: MONO, weight: 700, color: teal(th), t: lt, t0: 0, cps: 36, cursor: lt < 0.7 });
+      typed(c, tr('> DATE TEHNICE'), 90, 290, { size: 34, font: MONO, weight: 700, color: teal(th), t: lt, t0: 0, cps: 36, cursor: lt < 0.7 });
       let y = 350;
       const big = headline(tl);
       if (big) {
@@ -219,7 +220,7 @@ export const space: StyleDef = {
       stars(c, th, s.start + lt);
       planet(c, th, 540, lerp(-900, -620, eio(lt / s.dur)), 1100);
       reticle(c, 540, 900, 340 + 10 * Math.sin(lt * 2), lt * 0.4, th.acc, eo(seg(lt, 0, 0.5)) * 0.8);
-      typed(c, d.rent ? '> CHIRIE LUNARĂ' : '> PREȚ', 300, 620, { size: 34, font: MONO, weight: 700, color: teal(th), t: lt, t0: 0, cps: 30 });
+      typed(c, tr(d.rent ? '> CHIRIE LUNARĂ' : '> PREȚ'), 300, 620, { size: 34, font: MONO, weight: 700, color: teal(th), t: lt, t0: 0, cps: 30 });
       const txt = `${fmt(countUp(d.price, lt, 0.1, 1.2))} ${d.cur}`;
       const size = fitSize(c, `${fmt(d.price)} ${d.cur}`, th.head, th.headWeight, 140, 940);
       const p = eob(seg(lt, 0, 0.7), 1.4);

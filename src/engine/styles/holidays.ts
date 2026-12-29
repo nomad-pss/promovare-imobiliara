@@ -4,6 +4,7 @@ import { bat, heartPath } from '../transitions-season';
 import type { Theme } from '../types';
 import { H, W, type Ctx } from '../util';
 import { glowDisc, hills, particles, seasonStyle, vgrad } from './season';
+import { tr } from '../i18n';
 
 /* ================= Halloween ================= */
 
@@ -426,7 +427,7 @@ const blackfriday = seasonStyle({
       c.fillText(word, 0, 0);
       c.restore();
     }
-    tape(c, 900, 90, 0.05, lt, 'PREȚ DE VĂZUT', th);
+    tape(c, 900, 90, 0.05, lt, tr('PREȚ DE VĂZUT'), th);
   },
   icon(c, x, y, s, th, _t) {
     // fulger
